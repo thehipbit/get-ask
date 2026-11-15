@@ -1,1 +1,75 @@
 @import 'tailwindcss';
+
+/*
+ * Design tokens.
+ *
+ * Tailwind v4 reads this file and turns every `--color-*` entry below into a
+ * utility class: `--color-brand-600` becomes `bg-brand-600`, `text-brand-600`,
+ * `border-brand-600`.
+ *
+ * The palette is a placeholder. Replace the values, keep the names, and the
+ * whole site follows. Colours are written in OKLCH because it is perceptually
+ * uniform: two colours with the same lightness look equally light.
+ */
+@theme {
+	/* Brand: one hue, six steps. */
+	--color-brand-100: oklch(0.93 0.04 275);
+	--color-brand-300: oklch(0.78 0.1 275);
+	--color-brand-500: oklch(0.6 0.16 275);
+	--color-brand-600: oklch(0.52 0.17 275);
+	--color-brand-700: oklch(0.44 0.15 275);
+	--color-brand-800: oklch(0.36 0.12 275);
+
+	/* Surfaces and text. */
+	--color-background: oklch(0.99 0.004 275);
+	--color-surface: oklch(1 0 0);
+	--color-foreground: oklch(0.24 0.015 275);
+	--color-muted-foreground: oklch(0.48 0.02 275);
+	--color-border: oklch(0.89 0.008 275);
+
+	/* Type and shape. */
+	--font-sans:
+		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--radius-card: 0.75rem;
+}
+
+/*
+ * Base styles.
+ *
+ * Everything below is global. Component styles stay in the component.
+ */
+@layer base {
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		background-color: var(--color-background);
+		color: var(--color-foreground);
+		font-family: var(--font-sans);
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	/* A visible focus ring on everything that can be focused. Removing the
+	   default outline without replacing it makes a site unusable by keyboard. */
+	:focus-visible {
+		outline: 2px solid var(--color-brand-600);
+		outline-offset: 2px;
+	}
+
+	/* Respect the operating system's "reduce motion" setting. */
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
