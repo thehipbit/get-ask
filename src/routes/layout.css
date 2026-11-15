@@ -58,6 +58,21 @@
 	--border: oklch(0.89 0.008 275);
 	--input: oklch(0.89 0.008 275);
 	--ring: var(--brand-600);
+
+	/*
+	 * Code.
+	 *
+	 * One colour per kind of token. Every one of these clears 4.5:1 against
+	 * the code background (`--muted`), so a code block passes WCAG 2.2 AA for
+	 * normal text.
+	 */
+	--code-comment: oklch(0.45 0.03 275);
+	--code-keyword: oklch(0.5 0.16 25);
+	--code-string: oklch(0.45 0.1 150);
+	--code-attribute: oklch(0.45 0.13 250);
+	--code-function: oklch(0.45 0.11 300);
+	--code-number: oklch(0.45 0.12 60);
+	--code-punctuation: oklch(0.45 0.02 275);
 }
 
 /*
@@ -229,5 +244,57 @@
 
 	.prose hr {
 		border-color: var(--color-border);
+	}
+
+	/*
+	 * Syntax highlighting.
+	 *
+	 * mdsvex highlights fenced code blocks with Prism and wraps the coloured
+	 * parts in `.token` elements. Prism ships themes of its own, but we colour
+	 * the tokens here instead, so they come from the same palette as the rest
+	 * of the site — and so we can check their contrast.
+	 */
+	.prose .token.comment,
+	.prose .token.prolog,
+	.prose .token.doctype,
+	.prose .token.cdata {
+		color: var(--code-comment);
+		font-style: italic;
+	}
+
+	.prose .token.punctuation {
+		color: var(--code-punctuation);
+	}
+
+	.prose .token.tag,
+	.prose .token.keyword,
+	.prose .token.selector,
+	.prose .token.important,
+	.prose .token.atrule {
+		color: var(--code-keyword);
+	}
+
+	.prose .token.attr-name,
+	.prose .token.property {
+		color: var(--code-attribute);
+	}
+
+	.prose .token.attr-value,
+	.prose .token.string,
+	.prose .token.char,
+	.prose .token.builtin {
+		color: var(--code-string);
+	}
+
+	.prose .token.function,
+	.prose .token.class-name {
+		color: var(--code-function);
+	}
+
+	.prose .token.boolean,
+	.prose .token.number,
+	.prose .token.constant,
+	.prose .token.symbol {
+		color: var(--code-number);
 	}
 }

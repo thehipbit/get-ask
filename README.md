@@ -23,7 +23,7 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 02      | [Design system](docs/02-design-system.md)                         | done    |
 | 03      | [Homepage](docs/03-homepage.md)                                   | done    |
 | 04      | [Blog](docs/04-blog.md)                                           | done    |
-| 05      | Blog polish                                                       | planned |
+| 05      | [Blog polish](docs/05-blog-polish.md)                             | done    |
 | 06      | SEO and extras                                                    | planned |
 | 07      | Cloudflare and D1                                                 | planned |
 | 08      | Database schema                                                   | planned |

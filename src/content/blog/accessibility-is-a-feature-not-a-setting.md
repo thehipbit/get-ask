@@ -39,3 +39,14 @@ that work happen; we would rather not pay for it.
 Not "does the audit pass". We run automated checks with
 [axe-core](https://github.com/dequelabs/axe-core) on every page, and we do the
 manual passes by hand. The automated checks are the floor, not the ceiling.
+
+## A question, done properly
+
+```html
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="email" required />
+```
+
+The label is a real `<label>` pointing at a real input. A screen reader announces
+the question when the field takes focus, and the browser's own validation
+message appears in the right place.

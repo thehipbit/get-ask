@@ -12,7 +12,7 @@ SvelteKit app plus the understanding of how every piece works.
 | 02  | [Design system](02-design-system.md)                         | Brand tokens and the app shell                                                     |
 | 03  | [Homepage](03-homepage.md)                                   | The static landing page                                                            |
 | 04  | [Blog](04-blog.md)                                           | Markdown posts, zod-validated frontmatter, blog list and post pages                |
-| 05  | Blog polish                                                  | Heading anchors, syntax highlighting, a blog index that stays small                |
+| 05  | [Blog polish](05-blog-polish.md)                             | Heading anchors, syntax highlighting, a blog index that stays small                |
 | 06  | SEO and extras                                               | Meta tags, sitemap, RSS, legal pages, 404                                          |
 | 07  | Cloudflare and D1                                            | Local D1 development against a real database                                       |
 | 08  | Database schema                                              | Tables, migrations, seed data                                                      |
@@ -24,7 +24,7 @@ SvelteKit app plus the understanding of how every piece works.
 | 14  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
 | 15  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapters 05–15 are not written yet. Each one will land here as a commit.
+Chapters 06–15 are not written yet. Each one will land here as a commit.
 
 ## The stack
 

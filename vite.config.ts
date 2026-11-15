@@ -1,4 +1,5 @@
 import { mdsvex } from 'mdsvex';
+import rehypeSlug from 'rehype-slug';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
@@ -24,7 +25,13 @@ export default defineConfig({
 				handler(warning);
 			},
 			adapter: adapter(),
-			preprocess: [mdsvex({ extensions: ['.svx', '.md'] })],
+			preprocess: [
+				mdsvex({
+					extensions: ['.svx', '.md'],
+					// Give every heading an `id`, so a reader can link to a section.
+					rehypePlugins: [rehypeSlug]
+				})
+			],
 			extensions: ['.svelte', '.svx', '.md']
 		})
 	],
