@@ -10,28 +10,103 @@
  * The palette is a placeholder. Replace the values, keep the names, and the
  * whole site follows. Colours are written in OKLCH because it is perceptually
  * uniform: two colours with the same lightness look equally light.
+ *
+ * The shadcn-svelte components expect a set of semantic names — background,
+ * foreground, primary, card, muted, border and so on. We keep those names and
+ * point them at our own brand colours, so the components look like the rest of
+ * the site instead of looking like a different project.
  */
 @theme {
-	/* Brand: one hue, six steps. */
-	--color-brand-100: oklch(0.93 0.04 275);
-	--color-brand-300: oklch(0.78 0.1 275);
-	--color-brand-500: oklch(0.6 0.16 275);
-	--color-brand-600: oklch(0.52 0.17 275);
-	--color-brand-700: oklch(0.44 0.15 275);
-	--color-brand-800: oklch(0.36 0.12 275);
-
-	/* Surfaces and text. */
-	--color-background: oklch(0.99 0.004 275);
-	--color-surface: oklch(1 0 0);
-	--color-foreground: oklch(0.24 0.015 275);
-	--color-muted-foreground: oklch(0.48 0.02 275);
-	--color-border: oklch(0.89 0.008 275);
-
 	/* Type and shape. */
 	--font-sans:
 		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	--radius-card: 0.75rem;
 }
+
+/* The raw values. Everything below is a name; these are the colours. */
+:root {
+	--radius: 0.625rem;
+
+	/* The brand scale: one hue, six steps. */
+	--brand-100: oklch(0.93 0.04 275);
+	--brand-300: oklch(0.78 0.1 275);
+	--brand-500: oklch(0.6 0.16 275);
+	--brand-600: oklch(0.52 0.17 275);
+	--brand-700: oklch(0.44 0.15 275);
+	--brand-800: oklch(0.36 0.12 275);
+
+	--background: oklch(0.99 0.004 275);
+	--foreground: oklch(0.24 0.015 275);
+
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.24 0.015 275);
+
+	--primary: var(--brand-600);
+	--primary-foreground: oklch(0.99 0.004 275);
+
+	--secondary: var(--brand-100);
+	--secondary-foreground: var(--brand-800);
+
+	--muted: oklch(0.96 0.006 275);
+	--muted-foreground: oklch(0.48 0.02 275);
+
+	--accent: var(--brand-100);
+	--accent-foreground: var(--brand-800);
+
+	--destructive: oklch(0.55 0.2 25);
+
+	--border: oklch(0.89 0.008 275);
+	--input: oklch(0.89 0.008 275);
+	--ring: var(--brand-600);
+}
+
+/*
+ * Map the raw values onto Tailwind's colour utilities.
+ *
+ * `inline` means the utility uses the value as written, so `--color-primary`
+ * resolves to `var(--primary)` at the point of use instead of copying the
+ * colour into the theme. That is what makes a `.dark` block able to override
+ * the colours later.
+ */
+@theme inline {
+	--color-brand-100: var(--brand-100);
+	--color-brand-300: var(--brand-300);
+	--color-brand-500: var(--brand-500);
+	--color-brand-600: var(--brand-600);
+	--color-brand-700: var(--brand-700);
+	--color-brand-800: var(--brand-800);
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-surface: var(--card);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+}
+
+/*
+ * Dark mode is opt-in through a class, not the operating system setting. The
+ * shadcn components ship `dark:` variants; without this line Tailwind would
+ * apply them automatically whenever the reader's system is dark, and our
+ * light-only palette would look broken. Chapter 12 adds the dark palette.
+ */
+@custom-variant dark (&:is(.dark *));
 
 /*
  * Base styles.
@@ -54,7 +129,7 @@
 	/* A visible focus ring on everything that can be focused. Removing the
 	   default outline without replacing it makes a site unusable by keyboard. */
 	:focus-visible {
-		outline: 2px solid var(--color-brand-600);
+		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
 

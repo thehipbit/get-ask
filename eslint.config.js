@@ -38,6 +38,14 @@ export default defineConfig(
 		}
 	},
 	{
+		// Vendored shadcn-svelte components. We do not own these files, so the
+		// rules we apply to our own code do not apply to them.
+		files: ['src/lib/components/ui/**'],
+		rules: {
+			'svelte/no-navigation-without-resolve': 'off'
+		}
+	},
+	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}

@@ -5,7 +5,13 @@
 		"types": ["$app/types", "node", "./worker-configuration.d.ts"],
 		// Build output lives in .svelte-kit/ and is generated code, not ours.
 		// Checking it produces hundreds of bogus errors after every `npm run build`.
-		"checkJs": false
+		"checkJs": false,
+		// The `#lib` alias, mirrored from the "imports" map in package.json so that
+		// tools which read tsconfig (the shadcn-svelte CLI, for one) can resolve it.
+		"paths": {
+			"#lib": ["./src/lib/index.ts"],
+			"#lib/*": ["./src/lib/*"]
+		}
 	},
 	"include": ["src", "vite.config.ts", "prettier.config.js", "eslint.config.js"],
 	"exclude": ["node_modules", ".svelte-kit", "build"]
