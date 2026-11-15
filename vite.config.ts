@@ -16,6 +16,13 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
+			// mdsvex still generates `context="module"`, which Svelte 5 deprecates in
+			// favour of `module`. The warning comes from the Markdown files, not from
+			// code we wrote, and there is nothing we can fix in this project.
+			onwarn(warning, handler) {
+				if (warning.code === 'script_context_deprecated') return;
+				handler(warning);
+			},
 			adapter: adapter(),
 			preprocess: [mdsvex({ extensions: ['.svx', '.md'] })],
 			extensions: ['.svelte', '.svx', '.md']

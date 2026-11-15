@@ -1,0 +1,39 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { getPostComponent } from '#lib/content/posts.js';
+	import { formatDate } from '#lib/utils/date.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	// The compiled Markdown is a component, not data, so it cannot travel
+	// through `load`. We look it up by slug instead.
+	const Post = $derived(getPostComponent(data.post.slug));
+</script>
+
+<svelte:head>
+	<title>{data.post.title} — ASK</title>
+	<meta name="description" content={data.post.summary} />
+</svelte:head>
+
+<article class="mx-auto max-w-3xl">
+	<header class="border-b border-border pb-6">
+		<p class="text-sm text-muted-foreground">
+			<time datetime={data.post.date.toISOString()}>{formatDate(data.post.date)}</time>
+		</p>
+
+		<h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{data.post.title}</h1>
+
+		<p class="mt-3 text-lg text-muted-foreground">{data.post.summary}</p>
+	</header>
+
+	<div class="prose mt-8">
+		{#if Post}
+			<Post />
+		{/if}
+	</div>
+</article>
+
+<p class="mx-auto mt-12 max-w-3xl">
+	<a href={resolve('/blog')} class="font-medium text-primary hover:underline">← All posts</a>
+</p>

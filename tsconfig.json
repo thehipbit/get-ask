@@ -2,7 +2,7 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"types": ["$app/types", "node", "./worker-configuration.d.ts"],
+		"types": ["$app/types", "node", "vite/client", "./worker-configuration.d.ts"],
 		// Build output lives in .svelte-kit/ and is generated code, not ours.
 		// Checking it produces hundreds of bogus errors after every `npm run build`.
 		"checkJs": false,
