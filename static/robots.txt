@@ -1,3 +1,6 @@
 # allow crawling everything by default
 User-agent: *
 Disallow:
+
+# where the list of pages lives
+Sitemap: https://get-ask.pages.dev/sitemap.xml

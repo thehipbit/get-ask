@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FeatureCard from '#lib/components/FeatureCard.svelte';
 	import Hero from '#lib/components/Hero.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import WaitlistCta from '#lib/components/WaitlistCta.svelte';
 
 	const features = [
@@ -21,6 +22,9 @@
 		}
 	];
 </script>
+
+<!-- The home page uses the defaults: the site title, the site description and `/`. -->
+<Seo />
 
 <Hero />
 

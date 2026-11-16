@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Seo from '#lib/components/Seo.svelte';
 	import { getPostComponent } from '#lib/content/posts.js';
 	import { formatDate } from '#lib/utils/date.js';
 	import type { PageProps } from './$types';
@@ -11,10 +12,12 @@
 	const Post = $derived(getPostComponent(data.post.slug));
 </script>
 
-<svelte:head>
-	<title>{data.post.title} — ASK</title>
-	<meta name="description" content={data.post.summary} />
-</svelte:head>
+<Seo
+	title={data.post.title}
+	description={data.post.summary}
+	path={`/blog/${data.post.slug}`}
+	type="article"
+/>
 
 <article class="mx-auto max-w-3xl">
 	<header class="border-b border-border pb-6">

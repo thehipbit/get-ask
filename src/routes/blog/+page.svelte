@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Seo from '#lib/components/Seo.svelte';
 	import { formatDate } from '#lib/utils/date.js';
 	import type { PageProps } from './$types';
 
@@ -8,10 +9,7 @@
 	const [latest, ...older] = $derived(data.posts);
 </script>
 
-<svelte:head>
-	<title>Blog — ASK</title>
-	<meta name="description" content="Notes on building ASK, the accessible survey kit." />
-</svelte:head>
+<Seo title="Blog" description="Notes on building ASK, the accessible survey kit." path="/blog" />
 
 <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Blog</h1>
 
