@@ -21,7 +21,9 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
-		"gen": "wrangler types"
+		"gen": "wrangler types",
+		"db:migrate": "wrangler d1 migrations apply get-ask --local",
+		"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

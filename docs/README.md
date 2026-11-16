@@ -15,7 +15,7 @@ SvelteKit app plus the understanding of how every piece works.
 | 05  | [Blog polish](05-blog-polish.md)                             | Heading anchors, syntax highlighting, a blog index that stays small                |
 | 06  | [SEO and extras](06-seo-and-extras.md)                       | Meta tags, sitemap, RSS, legal pages, 404                                          |
 | 07  | [Cloudflare and D1](07-cloudflare-and-d1.md)                 | Local D1 development against a real database                                       |
-| 08  | Database schema                                              | Tables, migrations, seed data                                                      |
+| 08  | [Database schema](08-database-schema.md)                     | Tables, migrations, seed data                                                      |
 | 09  | Waitlist form                                                | Signup form with validation and rate limiting                                      |
 | 10  | Double opt-in                                                | Confirmation tokens and the `/confirm` route                                       |
 | 11  | Up to Date page                                              | Latest announcement, waitlist form, blog teasers                                   |
@@ -24,7 +24,7 @@ SvelteKit app plus the understanding of how every piece works.
 | 14  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
 | 15  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapters 08–15 are not written yet. Each one will land here as a commit.
+Chapters 09–15 are not written yet. Each one will land here as a commit.
 
 ## The stack
 
