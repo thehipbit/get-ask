@@ -20,6 +20,9 @@
 					<a href={resolve('/privacy')} class="hover:text-foreground hover:underline">Privacy</a>
 				</li>
 				<li>
+					<a href={resolve('/terms')} class="hover:text-foreground hover:underline">Terms</a>
+				</li>
+				<li>
 					<a href={resolve('/rss.xml')} class="hover:text-foreground hover:underline">RSS</a>
 				</li>
 			</ul>
