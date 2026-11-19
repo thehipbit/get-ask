@@ -17,14 +17,14 @@ SvelteKit app plus the understanding of how every piece works.
 | 07  | [Cloudflare and D1](07-cloudflare-and-d1.md)                 | Local D1 development against a real database                                       |
 | 08  | [Database schema](08-database-schema.md)                     | Tables, migrations, seed data                                                      |
 | 09  | [Waitlist form](09-waitlist-form.md)                         | Signup form with validation, rate limiting and consent                             |
-| 10  | Double opt-in                                                | Confirmation tokens and the `/confirm` route                                       |
+| 10  | [Double opt-in](10-double-opt-in.md)                         | Confirmation tokens and the `/confirm` route                                       |
 | 11  | Up to Date page                                              | Latest announcement, waitlist form, blog teasers                                   |
 | 12  | Accessibility                                                | WCAG 2.2 AA hardening and automated checks                                         |
 | 13  | Testing                                                      | Unit, component and end-to-end test suites                                         |
 | 14  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
 | 15  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapters 10–15 are not written yet. Each one will land here as a commit.
+Chapters 11–15 are not written yet. Each one will land here as a commit.
 
 ## The stack
 

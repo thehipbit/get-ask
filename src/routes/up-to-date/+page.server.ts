@@ -10,7 +10,7 @@ import type { Actions } from './$types';
  * that runs when the form does not name one.
  */
 export const actions: Actions = {
-	default: async ({ request, getClientAddress }) => {
+	default: async ({ request, getClientAddress, url }) => {
 		const data = await request.formData();
 
 		/*
@@ -33,7 +33,13 @@ export const actions: Actions = {
 		// The IP address the request came from. The module hashes it.
 		const clientAddress = getClientAddress();
 
-		const result = await signUp({ email, clientAddress, consent });
+		const result = await signUp({
+			email,
+			clientAddress,
+			consent,
+			// The confirmation link points at the address the request came in on.
+			origin: url.origin
+		});
 
 		if (!result.ok) {
 			if (result.reason === 'invalid') {
@@ -54,6 +60,10 @@ export const actions: Actions = {
 				error: 'Too many signups from your network. Try again later.',
 				email
 			});
+		}
+
+		if (result.status === 'confirmed') {
+			return { success: true, alreadyConfirmed: true };
 		}
 
 		return { success: true };

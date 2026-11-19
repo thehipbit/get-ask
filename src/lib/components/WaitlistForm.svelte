@@ -15,6 +15,7 @@
 	}: {
 		form: {
 			success?: boolean;
+			alreadyConfirmed?: boolean;
 			error?: string;
 			email?: string;
 			emailError?: string;
@@ -126,8 +127,13 @@
 
 	{#if form?.success}
 		<p role="status" class="mt-3 text-sm text-muted-foreground">
-			Thanks — you are on the list. We will email you to confirm your address, and once more when
-			ASK is ready to try.
+			{#if form.alreadyConfirmed}
+				You are already on the list, and this address is confirmed. We will email you once when ASK
+				is ready to try.
+			{:else}
+				Almost there — check your email. We sent you a link to confirm your address, and nothing
+				happens until you open it. The link works for 48 hours.
+			{/if}
 		</p>
 	{/if}
 </form>

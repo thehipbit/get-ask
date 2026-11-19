@@ -20,6 +20,11 @@
 			account and no password. We keep the address, the date you joined and the date you agreed, and
 			we keep them until you ask us to remove them or until the waitlist closes.
 		</p>
+
+		<p class="mt-4">
+			We email you a link to confirm your address. You are on the list when you open that link —
+			until then we keep the address but never use it, and we never send you anything else.
+		</p>
 	</section>
 
 	<section aria-labelledby="email-heading" class="mt-10">

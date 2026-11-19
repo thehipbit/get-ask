@@ -7,6 +7,8 @@
  */
 import { z } from 'zod';
 import { db } from '#lib/server/db.js';
+import { sendMail } from '#lib/server/mail.js';
+import { createToken, hashToken } from '#lib/server/tokens.js';
 
 /**
  * An email address, trimmed and lower-cased.
@@ -45,10 +47,24 @@ const MAX_ATTEMPTS = 5;
 /** How long the window is, in minutes. */
 const WINDOW_MINUTES = 60;
 
+/**
+ * How long a confirmation link works, in hours.
+ *
+ * A confirmation link is a one-time key to an account. It travels through
+ * inboxes that nobody reads carefully, so it is short-lived: 48 hours is
+ * long enough for somebody who signed up to click the link, and short enough
+ * that a link found in a compromised mailbox is useless a day later.
+ */
+const TOKEN_TTL_HOURS = 48;
+
 /** The ways a signup can fail. */
 export type SignUpFailure = 'invalid' | 'no_consent' | 'rate_limited';
 
-export type SignUpResult = { ok: true } | { ok: false; reason: SignUpFailure };
+/** What happened to a signup. */
+export type SignUpStatus = 'pending' | 'confirmed';
+
+export type SignUpResult =
+	{ ok: true; status: SignUpStatus } | { ok: false; reason: SignUpFailure };
 
 /** What a signup needs. */
 export type SignUpInput = {
@@ -58,6 +74,13 @@ export type SignUpInput = {
 	clientAddress: string;
 	/** Whether the person agreed to the terms. */
 	consent: boolean;
+	/**
+	 * The address the site is running on.
+	 *
+	 * The confirmation link is built from this, so in development the link
+	 * points at `localhost:5173` and in production at the real domain.
+	 */
+	origin: string;
 };
 
 /**
@@ -84,7 +107,8 @@ export async function hashAddress(clientAddress: string): Promise<string> {
 export async function signUp({
 	email,
 	clientAddress,
-	consent
+	consent,
+	origin
 }: SignUpInput): Promise<SignUpResult> {
 	const parsed = emailSchema.safeParse(email);
 	if (!parsed.success) {
@@ -128,13 +152,55 @@ export async function signUp({
 	}
 
 	/*
+	 * Has this address confirmed before?
+	 *
+	 * A confirmed address is a different case from a new one: the person has
+	 * already proved they own the mailbox, so there is nothing to confirm
+	 * again. We record the new agreement and stop there — no second
+	 * confirmation email, and the status stays `confirmed`.
+	 */
+	const existing = await db()
+		.prepare(`SELECT id, status FROM waitlist_signups WHERE email = ?`)
+		.bind(parsed.data)
+		.first<{ id: number; status: SignUpStatus }>();
+
+	if (existing?.status === 'confirmed') {
+		await db()
+			.prepare(
+				`UPDATE waitlist_signups
+				 SET ip_hash = ?, consented_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+				 WHERE id = ?`
+			)
+			.bind(ipHash, existing.id)
+			.run();
+
+		await db()
+			.prepare(`INSERT INTO audit_log (event, detail) VALUES (?, ?)`)
+			.bind('waitlist.signup', parsed.data)
+			.run();
+
+		return { ok: true, status: 'confirmed' };
+	}
+
+	/*
+	 * The confirmation token.
+	 *
+	 * The token goes in the link we send by email; the hash goes in the
+	 * database. If the database leaks, the hashes do not help anybody confirm
+	 * a signup, because a hash cannot be turned back into the token that
+	 * matches it.
+	 */
+	const token = createToken();
+	const tokenHash = await hashToken(token);
+
+	/*
 	 * The upsert.
 	 *
 	 * `ON CONFLICT(email)` is what makes signing up twice idempotent: instead
 	 * of failing on the unique constraint, the existing row is updated. Only
-	 * `ip_hash` and `consented_at` are touched — the status and the original
-	 * `created_at` stay as they were, so a second signup cannot undo a
-	 * confirmation.
+	 * `ip_hash`, `consented_at` and the token are touched — the status and the
+	 * original `created_at` stay as they were, so a second signup cannot undo
+	 * a confirmation.
 	 *
 	 * The date of the agreement comes from the database, not from the code, so
 	 * it is the same clock that wrote `created_at`. Signing up again replaces
@@ -145,13 +211,15 @@ export async function signUp({
 	 */
 	await db()
 		.prepare(
-			`INSERT INTO waitlist_signups (email, ip_hash, consented_at)
-			 VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+			`INSERT INTO waitlist_signups (email, ip_hash, consented_at, token_hash, token_expires_at)
+			 VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?))
 			 ON CONFLICT(email) DO UPDATE SET
 				ip_hash = excluded.ip_hash,
-				consented_at = excluded.consented_at`
+				consented_at = excluded.consented_at,
+				token_hash = excluded.token_hash,
+				token_expires_at = excluded.token_expires_at`
 		)
-		.bind(parsed.data, ipHash)
+		.bind(parsed.data, ipHash, tokenHash, `+${TOKEN_TTL_HOURS} hours`)
 		.run();
 
 	await db()
@@ -159,5 +227,112 @@ export async function signUp({
 		.bind('waitlist.signup', parsed.data)
 		.run();
 
-	return { ok: true };
+	/*
+	 * The confirmation email.
+	 *
+	 * Double opt-in means the address is not on the list until the person
+	 * proves they own the mailbox. Until then the row says `pending`, and
+	 * this email is the only thing that can move it to `confirmed`.
+	 *
+	 * The link is built from the origin the request came in on, so it points
+	 * at the dev server in development and at the real site in production.
+	 */
+	const link = new URL('/confirm', origin);
+	link.searchParams.set('token', token);
+
+	await sendMail({
+		to: parsed.data,
+		subject: 'Confirm your ASK waitlist signup',
+		body: [
+			'Hello,',
+			'',
+			'You asked to join the ASK waitlist. Confirm your address by opening this link:',
+			'',
+			link.toString(),
+			'',
+			`The link works for ${TOKEN_TTL_HOURS} hours.`,
+			'',
+			'If you did not ask to join the waitlist, ignore this email. Nothing happens until the',
+			'link is opened, and your address is never used.',
+			'',
+			'— ASK'
+		].join('\n')
+	});
+
+	return { ok: true, status: 'pending' };
+}
+
+/** The ways a confirmation can fail. */
+export type ConfirmFailure = 'missing' | 'invalid' | 'expired';
+
+export type ConfirmResult =
+	{ ok: true; alreadyConfirmed: boolean } | { ok: false; reason: ConfirmFailure };
+
+/**
+ * Confirm a signup with the token from the email link.
+ *
+ * The token is looked up by its hash, so the database never sees the token
+ * itself. The lookup is the whole security check: no token, no confirmation.
+ */
+export async function confirmWithToken(token: string): Promise<ConfirmResult> {
+	const trimmed = token.trim();
+
+	if (trimmed === '') {
+		return { ok: false, reason: 'missing' };
+	}
+
+	const tokenHash = await hashToken(trimmed);
+
+	const row = await db()
+		.prepare(
+			`SELECT id, email, status, token_expires_at FROM waitlist_signups WHERE token_hash = ?`
+		)
+		.bind(tokenHash)
+		.first<{ id: number; email: string; status: SignUpStatus; token_expires_at: string | null }>();
+
+	// No row means the token is not one of ours, or it was replaced by a newer one.
+	if (!row) {
+		return { ok: false, reason: 'invalid' };
+	}
+
+	// Clicking the same link twice is not a failure, it is a repeat.
+	if (row.status === 'confirmed') {
+		return { ok: true, alreadyConfirmed: true };
+	}
+
+	/*
+	 * The expiry.
+	 *
+	 * The timestamps are ISO 8601 strings in UTC with the same shape every
+	 * time, so comparing them as text gives the right answer — no date
+	 * parsing, and no timezone to get wrong.
+	 */
+	const now = new Date().toISOString();
+
+	if (!row.token_expires_at || row.token_expires_at <= now) {
+		await db()
+			.prepare(`INSERT INTO audit_log (event, detail) VALUES (?, ?)`)
+			.bind('waitlist.confirm_expired', row.email)
+			.run();
+
+		return { ok: false, reason: 'expired' };
+	}
+
+	await db()
+		.prepare(
+			`UPDATE waitlist_signups
+			 SET status = 'confirmed',
+			 confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+			 token_expires_at = NULL
+			 WHERE id = ?`
+		)
+		.bind(row.id)
+		.run();
+
+	await db()
+		.prepare(`INSERT INTO audit_log (event, detail) VALUES (?, ?)`)
+		.bind('waitlist.confirmed', row.email)
+		.run();
+
+	return { ok: true, alreadyConfirmed: false };
 }
