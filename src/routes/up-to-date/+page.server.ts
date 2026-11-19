@@ -37,7 +37,7 @@ export const actions: Actions = {
 			email,
 			clientAddress,
 			consent,
-			// The confirmation link points at the address the request came in on.
+			// The confirmation link points at the origin the request came in on.
 			origin: url.origin
 		});
 

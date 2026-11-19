@@ -22,8 +22,9 @@
 		</p>
 
 		<p class="mt-4">
-			We email you a link to confirm your address. You are on the list when you open that link —
-			until then we keep the address but never use it, and we never send you anything else.
+			We email you a link to confirm your address. You are on the list when you press the button on
+			the page that link opens — until then we keep the address but do not use it, and we never send
+			you anything else.
 		</p>
 	</section>
 
@@ -40,8 +41,8 @@
 		<h2 id="leave-heading" class="text-2xl font-semibold tracking-tight">Leaving</h2>
 
 		<p class="mt-4">
-			Every email has an unsubscribe link. You can also write to us and ask us to remove your
-			address, and we will confirm when it is done.
+			Every email after you confirm has an unsubscribe link. You can also write to us and ask us to
+			remove your address, and we will confirm when it is done.
 		</p>
 	</section>
 

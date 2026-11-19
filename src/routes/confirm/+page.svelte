@@ -2,6 +2,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -52,7 +53,7 @@
 			You asked to join the ASK waitlist with this address. Press the button to confirm it.
 		</p>
 
-		<form method="POST" class="mt-8">
+		<form method="POST" use:enhance class="mt-8">
 			<input type="hidden" name="token" value={data.token} />
 
 			<Button type="submit" size="lg">Confirm my address</Button>

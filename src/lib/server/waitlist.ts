@@ -75,7 +75,7 @@ export type SignUpInput = {
 	/** Whether the person agreed to the terms. */
 	consent: boolean;
 	/**
-	 * The address the site is running on.
+	 * The origin the site is running on.
 	 *
 	 * The confirmation link is built from this, so in development the link
 	 * points at `localhost:5173` and in production at the real domain.
@@ -186,9 +186,10 @@ export async function signUp({
 	 * The confirmation token.
 	 *
 	 * The token goes in the link we send by email; the hash goes in the
-	 * database. If the database leaks, the hashes do not help anybody confirm
-	 * a signup, because a hash cannot be turned back into the token that
-	 * matches it.
+	 * waitlist table. The hashes cannot be turned back into tokens, so they
+	 * cannot be used to confirm anybody's signup. The token itself is written
+	 * down in exactly one place — the outbox row with the email in it — and
+	 * that row is what a mail provider will send.
 	 */
 	const token = createToken();
 	const tokenHash = await hashToken(token);
@@ -236,6 +237,10 @@ export async function signUp({
 	 *
 	 * The link is built from the origin the request came in on, so it points
 	 * at the dev server in development and at the real site in production.
+	 *
+	 * The email says "press the button" and not "open the link", because the
+	 * link only opens the page. A page that confirmed on a GET would confirm
+	 * for the link scanners in everybody's inbox.
 	 */
 	const link = new URL('/confirm', origin);
 	link.searchParams.set('token', token);
@@ -246,14 +251,15 @@ export async function signUp({
 		body: [
 			'Hello,',
 			'',
-			'You asked to join the ASK waitlist. Confirm your address by opening this link:',
+			'You asked to join the ASK waitlist. Confirm your address by opening this link and',
+			'pressing the button on the page:',
 			'',
 			link.toString(),
 			'',
-			`The link works for ${TOKEN_TTL_HOURS} hours.`,
+			`The button works for ${TOKEN_TTL_HOURS} hours.`,
 			'',
-			'If you did not ask to join the waitlist, ignore this email. Nothing happens until the',
-			'link is opened, and your address is never used.',
+			'If you did not ask to join the waitlist, ignore this email. Nothing happens until you',
+			'press the button, and your address is never used.',
 			'',
 			'— ASK'
 		].join('\n')

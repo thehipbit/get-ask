@@ -65,7 +65,7 @@
 			<a href={resolve('/terms')} class="text-primary underline">Terms</a>
 			and the
 			<a href={resolve('/privacy')} class="text-primary underline">Privacy Policy</a>, and I would
-			like one email from ASK when it is ready.
+			like an email from ASK to confirm my address, and one when it is ready to try.
 		</label>
 	</div>
 
@@ -132,7 +132,7 @@
 				is ready to try.
 			{:else}
 				Almost there — check your email. We sent you a link to confirm your address, and nothing
-				happens until you open it. The link works for 48 hours.
+				happens until you press the button on that page. The button works for 48 hours.
 			{/if}
 		</p>
 	{/if}

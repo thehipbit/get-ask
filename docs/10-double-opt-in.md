@@ -24,8 +24,8 @@ posted, all of that ends up in your inbox later.
 **Double opt-in** is the fix, and it has two halves:
 
 1. the signup is **pending** — the address is stored, but nothing is sent to it;
-2. the site sends one email with a link, and the address becomes **confirmed** only when that link
-   is opened.
+2. the site sends one email with a link, and the address becomes **confirmed** only when the
+   person presses the button on the page that link opens.
 
 Nobody can be signed up to your list by somebody else, because the confirmation has to come from the
 mailbox itself. It is the same reason a password reset asks for a link and not the old password:
@@ -39,22 +39,24 @@ The schema from chapter 08 is already ready for this. It has the three columns w
 | `token_hash`       | the hash of the confirmation token, never the token |
 | `token_expires_at` | when the token stops working                        |
 
-and `confirmed_at` for the moment the link was opened.
+and `confirmed_at` for the moment the button was pressed.
 
-Two decisions shape the rest of the chapter.
+Three decisions shape the rest of the chapter.
 
-**The token is never stored.** The link carries a token; the database carries a hash of it. If the
-database leaks, the hashes do not help anybody confirm a signup, because a hash cannot be turned
-back into a token. Chapter 09 already used this trick for IP addresses, with a salt; here there is
-no salt, because the token is random and there is nothing to brute-force.
+**The waitlist table keeps a hash, not the token.** The link carries a token; the row carries a
+hash of it. A hash cannot be turned back into the token that matches it, so the rows in
+`waitlist_signups` cannot be used to confirm anybody's signup. The token itself is written down in
+exactly one place: the outbox row that holds the email we send — and that row is what a mail
+provider will send.
 
-**The link does not confirm anything by itself.** It opens a page with a button. That is not fussiness:
-mail providers and security software open links to check whether they are dangerous, and a page
-that confirmed on a `GET` would confirm for them, without the person ever clicking. Only a `POST`,
-which only a person pressing a button does, confirms.
+**The link does not confirm anything by itself.** It opens a page with a button. That is not
+fussiness: mail providers and security software open links to check whether they are dangerous, and
+a page that confirmed the address on a `GET` would confirm it for them, without the person ever
+clicking. A `GET` is what the browser sends when you open a page; a `POST` is what a form sends when
+you press a button. Only the `POST` — which only a person pressing a button does — confirms.
 
-We still have no mail provider, so "sending an email" means writing the email into a table. That is
-not a toy: it is the **outbox** pattern, and it is what chapter 15 uses when a real provider is
+**We still have no mail provider**, so "sending an email" means writing the email into a table. That
+is not a toy: it is the **outbox** pattern, and it is what chapter 15 uses when a real provider is
 wired up.
 
 ## 2. The migration
@@ -103,6 +105,17 @@ Apply it:
 npm run db:migrate
 ```
 
+```
+🌀 Executing on local database get-ask (00000000-0000-0000-0000-000000000000) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 3 commands executed successfully.
+┌─────────────────────────┬────────┐
+│ name                    │ status │
+├─────────────────────────┼────────┤
+│ 0003_email_outbox.sql   │ ✅     │
+└─────────────────────────┴────────┘
+```
+
 ## 3. Tokens
 
 Create `src/lib/server/tokens.ts`:
@@ -116,16 +129,20 @@ Create `src/lib/server/tokens.ts`:
  *
  * Two rules, and the second one matters most:
  *
- * 1. A token has to be unguessable. It is 32 random bytes, which is more
- *    combinations than there are atoms in the observable universe, and it is
- *    made by the crypto module, not by `Math.random()`.
- * 2. A token is never stored. The database keeps a *hash* of it, so somebody
- *    who reads the database cannot confirm anybody else's signup.
+ * 1. A token has to be unguessable. It is 32 random bytes — 2^256
+ *    possibilities, more than the number of atoms in a galaxy, and far more
+ *    than anybody could try — and it comes from the crypto module, not from
+ *    `Math.random()`.
+ * 2. A token is not stored in the waitlist table. That table keeps a *hash*
+ *    of the token, so somebody who reads it cannot confirm anybody else's
+ *    signup. The token itself only exists in the email we send — and in the
+ *    outbox row that email sits in until a provider has sent it.
  *
- * The hash is SHA-256, without a salt, and that is on purpose here: a salt
- * protects a password that people choose, where the same hash has to be
- * looked up by value. The token is random, so two tokens never collide, and
- * there is nothing to brute-force.
+ * The hash is SHA-256, without a salt, and that is on purpose here. A salt
+ * protects a secret that people choose: two people with the same password
+ * must not get the same hash, and a table of precomputed hashes must not
+ * apply. A token is random, so two tokens never collide and there is nothing
+ * to brute-force — a salt would add nothing.
  */
 
 /** How many random bytes a token has. 32 bytes is 256 bits. */
@@ -142,9 +159,10 @@ export function createToken(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(TOKEN_BYTES));
 
 	/*
-	 * Base64 turns bytes into text, because a URL cannot carry raw bytes.
-	 * The URL-safe variant uses `-` and `_` instead of `+` and `/`, and no
-	 * `=` padding, so the token can go in a query string untouched.
+	 * Base64 turns bytes into text, because random bytes are not printable
+	 * characters and most of them are not safe in a URL. The URL-safe variant
+	 * uses `-` and `_` instead of `+` and `/`, and no `=` padding, so the
+	 * token can go in a query string untouched.
 	 */
 	return btoa(String.fromCharCode(...bytes))
 		.replace(/\+/g, '-')
@@ -174,7 +192,9 @@ Three things to notice.
 - The token is base64-**url**-safe: `-` and `_` instead of `+` and `/`, and no `=` padding. A token
   that needed escaping would be a token somebody got wrong in a URL.
 - The hash is the same shape as the IP hash in chapter 09, but it is not the same function: this
-  one has no salt, because a token is random and unique already.
+  one has no salt. A salt protects a secret that people choose — two people with the same password
+  must not get the same hash. A token is random, so two tokens never collide and a salt would add
+  nothing.
 
 ## 4. Sending email
 
@@ -220,6 +240,10 @@ export async function sendMail(mail: Mail): Promise<void> {
 That is the whole module. Everything that sends email goes through it, so chapter 15 has exactly
 one function to replace.
 
+One thing to be clear about: the outbox row keeps the **whole body**, so it keeps the token in
+plain text until a provider has sent the email. That is the one place the token exists outside the
+reader's inbox — and it is why the outbox is a table we will clear, not a table we keep forever.
+
 ## 5. Issuing the token
 
 The signup in `src/lib/server/waitlist.ts` grows three steps: check whether the address is already
@@ -257,7 +281,8 @@ export type SignUpFailure = 'invalid' | 'no_consent' | 'rate_limited';
 /** What happened to a signup. */
 export type SignUpStatus = 'pending' | 'confirmed';
 
-export type SignUpResult = { ok: true; status: SignUpStatus } | { ok: false; reason: SignUpFailure };
+export type SignUpResult =
+	{ ok: true; status: SignUpStatus } | { ok: false; reason: SignUpFailure };
 
 /** What a signup needs. */
 export type SignUpInput = {
@@ -268,7 +293,7 @@ export type SignUpInput = {
 	/** Whether the person agreed to the terms. */
 	consent: boolean;
 	/**
-	 * The address the site is running on.
+	 * The origin the site is running on.
 	 *
 	 * The confirmation link is built from this, so in development the link
 	 * points at `localhost:5173` and in production at the real domain.
@@ -276,6 +301,10 @@ export type SignUpInput = {
 	origin: string;
 };
 ```
+
+The **origin** is the scheme and the host the site answers on — `http://localhost:5173` in
+development. It is not the email address and not the client address from chapter 09; it is where
+the site itself lives.
 
 And `signUp()` takes the origin:
 
@@ -331,9 +360,10 @@ Then the token, and the upsert that stores its hash:
 	 * The confirmation token.
 	 *
 	 * The token goes in the link we send by email; the hash goes in the
-	 * database. If the database leaks, the hashes do not help anybody confirm
-	 * a signup, because a hash cannot be turned back into the token that
-	 * matches it.
+	 * waitlist table. The hashes cannot be turned back into tokens, so they
+	 * cannot be used to confirm anybody's signup. The token itself is written
+	 * down in exactly one place — the outbox row with the email in it — and
+	 * that row is what a mail provider will send.
 	 */
 	const token = createToken();
 	const tokenHash = await hashToken(token);
@@ -389,6 +419,10 @@ And finally the email:
 	 *
 	 * The link is built from the origin the request came in on, so it points
 	 * at the dev server in development and at the real site in production.
+	 *
+	 * The email says "press the button" and not "open the link", because the
+	 * link only opens the page. A page that confirmed on a GET would confirm
+	 * for the link scanners in everybody's inbox.
 	 */
 	const link = new URL('/confirm', origin);
 	link.searchParams.set('token', token);
@@ -399,14 +433,15 @@ And finally the email:
 		body: [
 			'Hello,',
 			'',
-			'You asked to join the ASK waitlist. Confirm your address by opening this link:',
+			'You asked to join the ASK waitlist. Confirm your address by opening this link and',
+			'pressing the button on the page:',
 			'',
 			link.toString(),
 			'',
-			`The link works for ${TOKEN_TTL_HOURS} hours.`,
+			`The button works for ${TOKEN_TTL_HOURS} hours.`,
 			'',
-			'If you did not ask to join the waitlist, ignore this email. Nothing happens until the',
-			'link is opened, and your address is never used.',
+			'If you did not ask to join the waitlist, ignore this email. Nothing happens until you',
+			'press the button, and your address is never used.',
 			'',
 			'— ASK'
 		].join('\n')
@@ -428,8 +463,7 @@ The other half of the module. Add it to the bottom of `src/lib/server/waitlist.t
 export type ConfirmFailure = 'missing' | 'invalid' | 'expired';
 
 export type ConfirmResult =
-	| { ok: true; alreadyConfirmed: boolean }
-	| { ok: false; reason: ConfirmFailure };
+	{ ok: true; alreadyConfirmed: boolean } | { ok: false; reason: ConfirmFailure };
 
 /**
  * Confirm a signup with the token from the email link.
@@ -447,7 +481,9 @@ export async function confirmWithToken(token: string): Promise<ConfirmResult> {
 	const tokenHash = await hashToken(trimmed);
 
 	const row = await db()
-		.prepare(`SELECT id, email, status, token_expires_at FROM waitlist_signups WHERE token_hash = ?`)
+		.prepare(
+			`SELECT id, email, status, token_expires_at FROM waitlist_signups WHERE token_hash = ?`
+		)
 		.bind(tokenHash)
 		.first<{ id: number; email: string; status: SignUpStatus; token_expires_at: string | null }>();
 
@@ -484,7 +520,7 @@ export async function confirmWithToken(token: string): Promise<ConfirmResult> {
 			`UPDATE waitlist_signups
 			 SET status = 'confirmed',
 			 confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
-				token_expires_at = NULL
+			 token_expires_at = NULL
 			 WHERE id = ?`
 		)
 		.bind(row.id)
@@ -499,17 +535,21 @@ export async function confirmWithToken(token: string): Promise<ConfirmResult> {
 }
 ```
 
-Four cases, four answers:
+Three failures and two successes:
 
-| Case                                | Answer             |
-| ----------------------------------- | ------------------ |
-| no token in the link                | `missing`          |
-| a token we do not know              | `invalid`          |
-| a token older than 48 hours         | `expired`          |
-| a token for a row already confirmed | `alreadyConfirmed` |
+| Situation                                    | Answer             |
+| -------------------------------------------- | ------------------ |
+| no token in the link                         | `missing`          |
+| a token we do not know                       | `invalid`          |
+| a token older than 48 hours                  | `expired`          |
+| a token for a row that is already confirmed  | `alreadyConfirmed` |
+| a token for a pending row that is still good | `confirmed`        |
+
+The order of the checks matters. The status is read **before** the expiry, so a token for an
+address that was confirmed yesterday says "already confirmed" even if the token has expired since.
 
 The token is not deleted when it works — `token_expires_at` is set to `NULL` instead, so the row is
-still found and a second click can say "you already confirmed" rather than "this link is broken".
+still found and a second press can say "you already confirmed" rather than "this link is broken".
 Nobody can use the token twice, because the status is already `confirmed`.
 
 ## 7. The form action
@@ -530,7 +570,7 @@ export const actions: Actions = {
 			email,
 			clientAddress,
 			consent,
-			// The confirmation link points at the address the request came in on.
+			// The confirmation link points at the origin the request came in on.
 			origin: url.origin
 		});
 ```
@@ -545,9 +585,9 @@ export const actions: Actions = {
 };
 ```
 
-`url.origin` is the address the request came in on: `http://localhost:5173` in development, and the
-real domain in production. The confirmation link is built from it, so the link in the email always
-points back at the site that sent it.
+`url.origin` is the scheme and the host the request came in on: `http://localhost:5173` in
+development, and the real domain in production. The confirmation link is built from it, so the link
+in the email always points back at the site that sent it.
 
 ## 8. The confirmation page
 
@@ -609,7 +649,9 @@ The `load` function only reads the token. It does not confirm anything — that 
 action, and the action only runs on a `POST`.
 
 The status codes are the honest ones: `404` for a token we do not know, `410` for one that expired
-(gone, and it is not coming back), `400` for a link with no token in it.
+(gone, and it is not coming back), and `400` for a `POST` that arrives without a token. A link
+without a token is a `GET`, and that renders the page with "This link is missing its token." and
+a `200` — there is nothing to confirm, so there is nothing wrong.
 
 Now the page itself. Create `src/routes/confirm/+page.svelte`:
 
@@ -618,6 +660,7 @@ Now the page itself. Create `src/routes/confirm/+page.svelte`:
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -656,8 +699,8 @@ Now the page itself. Create `src/routes/confirm/+page.svelte`:
 		</p>
 
 		<p class="mt-4 text-muted-foreground">
-			<a href={resolve('/up-to-date')} class="text-primary underline">Join the waitlist</a> to get a
-			new link.
+			<a href={resolve('/up-to-date')} class="text-primary underline">Join the waitlist</a> to get a new
+			link.
 		</p>
 	{:else if data.token === ''}
 		<p role="alert" class="mt-4 text-lg text-destructive">
@@ -668,7 +711,7 @@ Now the page itself. Create `src/routes/confirm/+page.svelte`:
 			You asked to join the ASK waitlist with this address. Press the button to confirm it.
 		</p>
 
-		<form method="POST" class="mt-8">
+		<form method="POST" use:enhance class="mt-8">
 			<input type="hidden" name="token" value={data.token} />
 
 			<Button type="submit" size="lg">Confirm my address</Button>
@@ -682,11 +725,15 @@ Now the page itself. Create `src/routes/confirm/+page.svelte`:
 </article>
 ```
 
-Two details worth stealing:
+Three details worth stealing:
 
-- `role="status"` on the message that appears after the button, and `role="alert"` on the messages
-  that are errors. A screen reader reads the first one out when it arrives, and the second one
-  immediately. Chapter 12 goes through the rest of the accessibility work.
+- `use:enhance` on the form. Without it, pressing the button reloads the whole page, and a message
+  that was already in the page is not announced again. With it, the page updates in place, and the
+  message is added to the page after it has loaded — which is what makes `role="status"` read the
+  message out.
+- `role="status"` on the message that appears after the button, and `role="alert"` on the errors. The
+  first is a status: it is read out when it arrives. The second is an error: it is read out at
+  once. Chapter 12 goes through the rest of the accessibility work.
 - `noindex, nofollow` in the head. A confirmation page is not for search engines, and the token in
   the address should not end up in an index.
 
@@ -707,7 +754,7 @@ In `src/lib/components/WaitlistForm.svelte`, the success message becomes:
 				is ready to try.
 			{:else}
 				Almost there — check your email. We sent you a link to confirm your address, and nothing
-				happens until you open it. The link works for 48 hours.
+				happens until you press the button on that page. The button works for 48 hours.
 			{/if}
 		</p>
 	{/if}
@@ -726,32 +773,69 @@ The `form` prop type grows a field to match:
 		} | null;
 ```
 
+The consent label has to match as well — the site now sends two emails, so it says so:
+
+```svelte
+		<label for="waitlist-consent" class="text-sm text-muted-foreground">
+			I agree to the
+			<a href={resolve('/terms')} class="text-primary underline">Terms</a>
+			and the
+			<a href={resolve('/privacy')} class="text-primary underline">Privacy Policy</a>, and I would
+			like an email from ASK to confirm my address, and one when it is ready to try.
+		</label>
+```
+
 In `src/routes/privacy/+page.svelte`, the "What we collect" section now says:
 
 ```svelte
 		<p class="mt-4">
-			If you join the waitlist, we store the email address you give us, the date you joined and the
-			date you confirmed the address. That is all. We do not set tracking cookies, and we do not run
-			analytics.
+			If you join the waitlist, we store the email address you give us, the dates you joined, agreed
+			and confirmed, and two hashes: one of the IP address the request came from, used to rate limit
+			signups, and one of the confirmation link, so we can check it later. That is all. We do not
+			set tracking cookies, and we do not run analytics.
 		</p>
 ```
 
-and the "Why we collect it" section gains a paragraph:
+The list is the whole list. Chapter 09's version — "the email address you give us and the date you
+joined. That is all." — was already wrong once the hash of the IP address and the date of the
+agreement went in.
+
+The "Why we collect it" section gains a paragraph and loses a promise it cannot keep:
 
 ```svelte
 		<p class="mt-4">
-			The confirmation email is the only email we send before you confirm. If you do not open the
-			link, we keep the address for a short while and never use it — we do not send anything else,
-			and we do not pass it on.
+			So we can tell you when ASK is ready. We send one email to confirm the address, one when the
+			kit is available, and nothing else. Every email after the confirmation has a link to
+			unsubscribe.
+		</p>
+
+		<p class="mt-4">
+			The confirmation email is the only email we send before you confirm. If you never press the
+			button on that page, we keep the address until the waitlist closes or you ask us to delete it,
+			and we never use it — we do not send anything else, and we do not pass it on.
 		</p>
 ```
+
+Two changes to the old words: the confirmation email has no unsubscribe link — there is nothing to
+unsubscribe from until somebody confirms — and we do not delete unconfirmed addresses by
+themselves, so the policy cannot say we keep them "for a short while".
 
 In `src/routes/terms/+page.svelte`, the "Joining the waitlist" section gains a paragraph:
 
 ```svelte
 		<p class="mt-4">
-			We email you a link to confirm your address. You are on the list when you open that link —
-			until then we keep the address but never use it, and we never send you anything else.
+			We email you a link to confirm your address. You are on the list when you press the button on
+			the page that link opens — until then we keep the address but do not use it, and we never send
+			you anything else.
+		</p>
+```
+
+and the "Leaving" section stops promising an unsubscribe link in an email that does not have one:
+
+```svelte
+		<p class="mt-4">
+			Every email after you confirm has an unsubscribe link. You can also write to us and ask us to
+			remove your address, and we will confirm when it is done.
 		</p>
 ```
 
@@ -800,10 +884,13 @@ describe('hashToken', () => {
 });
 ```
 
-The server test project in `vite.config.ts` picks up any `*.spec.ts` under `src/`, except the ones
-that need a browser. Run them:
+`vite.config.ts` has two test projects. The **client** one runs the Svelte component tests in a
+browser; the **server** one runs the plain `.spec.ts` files in Node. This file belongs to the
+server project, so it runs without a browser. `npm test` runs both projects, so the Playwright
+browser from chapter 00 still has to be installed:
 
 ```sh
+npx playwright install chromium
 npm test
 ```
 
@@ -814,6 +901,9 @@ Start the dev server if it is not running:
 ```sh
 npm run dev
 ```
+
+Every command below talks to the same local database as the dev server, so run them from the
+project root.
 
 Clear the rate limit, so the attempts in the previous chapters do not count:
 
@@ -871,7 +961,7 @@ npm run db:query -- "SELECT recipient, body FROM email_outbox"
     "results": [
       {
         "recipient": "sam@example.com",
-        "body": "Hello,\n\nYou asked to join the ASK waitlist. Confirm your address by opening this link:\n\nhttp://localhost:5173/confirm?token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU\n\nThe link works for 48 hours.\n\nIf you did not ask to join the waitlist, ignore this email. Nothing happens until the\nlink is opened, and your address is never used.\n\n— ASK"
+        "body": "Hello,\n\nYou asked to join the ASK waitlist. Confirm your address by opening this link and\npressing the button on the page:\n\nhttp://localhost:5173/confirm?token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU\n\nThe button works for 48 hours.\n\nIf you did not ask to join the waitlist, ignore this email. Nothing happens until you\npress the button, and your address is never used.\n\n— ASK"
       }
     ],
     "success": true,
@@ -882,14 +972,15 @@ npm run db:query -- "SELECT recipient, body FROM email_outbox"
 ]
 ```
 
-Copy the token out of the link and open the page:
+The body is one line with `\n` in it, because that is how SQLite stores it. Copy the token out of
+the link — everything between `token=` and the end of the link — and open the page:
 
 ```sh
 curl -s "http://localhost:5173/confirm?token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU" | grep -o "Press the button to confirm it."
 ```
 
 ```
-You asked to join the ASK waitlist with this address. Press the button to confirm it.
+Press the button to confirm it.
 ```
 
 The page shows a button — and the row is still `pending`, because a `GET` does not confirm:
@@ -967,6 +1058,7 @@ curl -s -X POST http://localhost:5173/confirm \
 
 ```
 already confirmed — nothing else to do. We will email you once when ASK is
+ready to try.
 ```
 
 **Signing up again with a confirmed address.** No second email is sent, and the status stays
@@ -974,6 +1066,20 @@ already confirmed — nothing else to do. We will email you once when ASK is
 
 ```sh
 npm run db:query -- "DELETE FROM request_log"
+```
+
+```sh
+curl -s -o /dev/null -w "status=%{http_code}\n" \
+  -X POST http://localhost:5173/up-to-date \
+  -H "Accept: text/html" \
+  -d "email=sam@example.com&consent=yes"
+```
+
+```
+status=200
+```
+
+```sh
 npm run db:query -- "SELECT COUNT(*) AS emails FROM email_outbox"
 ```
 
@@ -981,18 +1087,68 @@ npm run db:query -- "SELECT COUNT(*) AS emails FROM email_outbox"
         "emails": 1,
 ```
 
-**An expired token.** The expiry is 48 hours, so waiting for it is not an option. Move the expiry
-into the past and post the token again:
+One email, not two. And the row is still confirmed:
 
 ```sh
-npm run db:query -- "UPDATE waitlist_signups SET token_expires_at = '2020-01-01T00:00:00.000Z' WHERE email = 'sam@example.com'"
+npm run db:query -- "SELECT status FROM waitlist_signups WHERE email = 'sam@example.com'"
+```
+
+```
+        "status": "confirmed",
+```
+
+**An expired token.** The expiry is 48 hours, so waiting for it is not an option. And a confirmed
+address never reaches the expiry check — the status is read first — so this needs an address that
+is still pending. Sign up with a second one:
+
+```sh
+npm run db:query -- "DELETE FROM request_log"
+```
+
+```sh
+curl -s -o /dev/null -w "status=%{http_code}\n" \
+  -X POST http://localhost:5173/up-to-date \
+  -H "Accept: text/html" \
+  -d "email=jo@example.com&consent=yes"
+```
+
+```
+status=200
+```
+
+Read that token out of the outbox — the newest row is the one for `jo@example.com`:
+
+```sh
+npm run db:query -- "SELECT body FROM email_outbox WHERE recipient = 'jo@example.com'"
+```
+
+```
+[
+  {
+    "results": [
+      {
+        "body": "Hello,\n\nYou asked to join the ASK waitlist. Confirm your address by opening this link and\npressing the button on the page:\n\nhttp://localhost:5173/confirm?token=Kd8pQw3rTn6Zx1LbVc0mYs9AfH2jE7uW5iRvNx4PqTa\n\nThe button works for 48 hours.\n\nIf you did not ask to join the waitlist, ignore this email. Nothing happens until you\npress the button, and your address is never used.\n\n— ASK"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 0
+    }
+  }
+]
+```
+
+Move that row's expiry into the past, and post the token:
+
+```sh
+npm run db:query -- "UPDATE waitlist_signups SET token_expires_at = '2020-01-01T00:00:00.000Z' WHERE email = 'jo@example.com'"
 ```
 
 ```sh
 curl -s -o /dev/null -w "status=%{http_code}\n" \
   -X POST http://localhost:5173/confirm \
   -H "Accept: text/html" \
-  -d "token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU"
+  -d "token=Kd8pQw3rTn6Zx1LbVc0mYs9AfH2jE7uW5iRvNx4PqTa"
 ```
 
 ```
@@ -1057,10 +1213,10 @@ npm run build
 ```
 
 All four must pass. With the dev server running, sign up once more with a fresh address, open the
-link from the outbox, press the button, and look at the row:
+link from the outbox, press the button, and look at that row:
 
 ```sh
-npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WHERE email = 'sam@example.com'"
+npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WHERE email = 'jo@example.com'"
 ```
 
 ```
@@ -1068,7 +1224,7 @@ npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WH
   {
     "results": [
       {
-        "email": "sam@example.com",
+        "email": "jo@example.com",
         "status": "confirmed",
         "confirmed_at": "2026-11-19T18:27:26.496Z"
       }
@@ -1080,6 +1236,9 @@ npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WH
   }
 ]
 ```
+
+The address you signed up with is there, with a `confirmed` status and the moment the button was
+pressed.
 
 ## 14. Commit
 
