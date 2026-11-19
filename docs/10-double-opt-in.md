@@ -106,14 +106,23 @@ npm run db:migrate
 ```
 
 ```
+Migrations to be applied:
+┌───────────────────────┐
+│ name                  │
+├───────────────────────┤
+│ 0003_email_outbox.sql │
+└───────────────────────┘
+? About to apply 1 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
 🌀 Executing on local database get-ask (00000000-0000-0000-0000-000000000000) from .wrangler/state/v3/d1:
 🌀 To execute on your remote database, add a --remote flag to your wrangler command.
 🚣 3 commands executed successfully.
-┌─────────────────────────┬────────┐
-│ name                    │ status │
-├─────────────────────────┼────────┤
-│ 0003_email_outbox.sql   │ ✅     │
-└─────────────────────────┴────────┘
+┌───────────────────────┬────────┐
+│ name                  │ status │
+├───────────────────────┼────────┤
+│ 0003_email_outbox.sql │ ✅     │
+└───────────────────────┴────────┘
 ```
 
 ## 3. Tokens
@@ -823,6 +832,8 @@ themselves, so the policy cannot say we keep them "for a short while".
 In `src/routes/terms/+page.svelte`, the "Joining the waitlist" section gains a paragraph:
 
 ```svelte
+		</p>
+
 		<p class="mt-4">
 			We email you a link to confirm your address. You are on the list when you press the button on
 			the page that link opens — until then we keep the address but do not use it, and we never send
@@ -1058,8 +1069,10 @@ curl -s -X POST http://localhost:5173/confirm \
 
 ```
 already confirmed — nothing else to do. We will email you once when ASK is
-ready to try.
 ```
+
+`grep` works one line at a time, so it stops at the end of the line — the rest of the sentence is
+on the next one.
 
 **Signing up again with a confirmed address.** No second email is sent, and the status stays
 `confirmed`:
@@ -1212,8 +1225,16 @@ npm test
 npm run build
 ```
 
-All four must pass. With the dev server running, sign up once more with a fresh address, open the
-link from the outbox, press the button, and look at that row:
+All four must pass. With the dev server running, sign up once more with `jo@example.com` — it is the
+address §11 left pending — and open the **newest** link for it in the outbox. The index on the
+outbox puts the newest email first, so it is the first row of
+
+```sh
+npm run db:query -- "SELECT created_at, body FROM email_outbox WHERE recipient = 'jo@example.com'"
+```
+
+Signing up again issues a new token, so the older link no longer works. Press the button on the
+newest link, and look at the row:
 
 ```sh
 npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WHERE email = 'jo@example.com'"
@@ -1226,7 +1247,7 @@ npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WH
       {
         "email": "jo@example.com",
         "status": "confirmed",
-        "confirmed_at": "2026-11-19T18:27:26.496Z"
+        "confirmed_at": "2026-11-19T21:14:59.160Z"
       }
     ],
     "success": true,
@@ -1237,8 +1258,7 @@ npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WH
 ]
 ```
 
-The address you signed up with is there, with a `confirmed` status and the moment the button was
-pressed.
+The address is there, with a `confirmed` status and the moment the button was pressed.
 
 ## 14. Commit
 
