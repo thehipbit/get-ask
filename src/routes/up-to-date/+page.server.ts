@@ -1,6 +1,27 @@
 import { fail } from '@sveltejs/kit';
+import { getPosts } from '#lib/content/posts.js';
+import { getAnnouncements } from '#lib/server/announcements.js';
 import { signUp } from '#lib/server/waitlist.js';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
+
+/**
+ * The page's data.
+ *
+ * The announcements come from the database and the blog teasers come from
+ * the content layer, but both are loaded on the server: the page is a form
+ * page, and the server is already there.
+ *
+ * The announcements are read on every request, so publishing one does not
+ * need a rebuild of the site.
+ */
+export const load: PageServerLoad = async () => {
+	return {
+		// Newest first. The page shows the first one in full.
+		announcements: await getAnnouncements(),
+		// Only the newest few posts — the blog has its own page.
+		posts: getPosts().slice(0, 3)
+	};
+};
 
 /**
  * The waitlist form.

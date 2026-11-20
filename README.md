@@ -29,7 +29,7 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 08      | [Database schema](docs/08-database-schema.md)                     | done    |
 | 09      | [Waitlist form](docs/09-waitlist-form.md)                         | done    |
 | 10      | [Double opt-in](docs/10-double-opt-in.md)                         | done    |
-| 11      | Up to Date page                                                   | planned |
+| 11      | [Up to Date page](docs/11-up-to-date-page.md)                     | done    |
 | 12      | Accessibility                                                     | planned |
 | 13      | Testing                                                           | planned |
 | 14      | CI and hooks                                                      | planned |
