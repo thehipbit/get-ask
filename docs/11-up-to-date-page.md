@@ -409,13 +409,14 @@ paragraph, so a body written with blank lines between paragraphs is rendered as 
 ties the section to its own `h2`, so a screen reader user can jump between the sections of the
 page. The heading levels run `h1` → `h2` → `h3` and never skip a level.
 
-**Dates are `<time>` elements.** The visible text is "16 November 2026"; the `datetime` attribute
-is `2026-11-16T09:00:00.000Z`, which a machine can read. `formatDate()` is the same function the
-blog uses, so every date on the site is written the same way. One caveat: `formatDate()` has no
-`timeZone`, so it formats in whatever timezone the runtime is in — the server renders the page
-first, and Svelte redraws it in the browser's timezone. A blog post is dated at midnight UTC, so a
-reader in New York sees "18 March 2026" for a post whose `datetime` says the 19th. The
-announcement is published at 09:00 UTC, so it still reads as the 16th everywhere east of UTC−9.
+**Dates are `<time>` elements.** On a server at UTC−9 or east, the visible text is "16 November
+2026"; the `datetime` attribute is `2026-11-16T09:00:00.000Z`, which a machine can read.
+`formatDate()` is the same function the blog uses, so every date on the site is written the same
+way. One caveat: `formatDate()` has no `timeZone`, so it formats in whatever timezone the runtime
+is in — the server renders the page first, and Svelte redraws it in the browser's timezone. A blog
+post is dated at midnight UTC, so a reader in New York sees "18 March 2026" for a post whose
+`datetime` says the 19th. The announcement is published at 09:00 UTC, so it still reads as the
+16th everywhere east of UTC−9.
 
 **The teasers link with `resolve()`.** `resolve('/blog/[slug]', { slug: post.slug })` builds the
 address of a post from its slug, so a post that is renamed does not leave a broken link behind.
@@ -503,8 +504,9 @@ npm run db:query -- "DELETE FROM announcements WHERE slug = 'early-access'"
 
 Clear the rate limiter first. The log holds attempts, not signups — every time somebody posts the
 form with a valid address and the box ticked, a row goes in, whether or not it turns into a
-signup — and the limit is five attempts an hour from one address. Chapter 09 and chapter 10 both
-left attempts in the log, so clearing it keeps the count honest for the signup below:
+signup — and the limit is five attempts an hour from one client address (the IP the request came
+from). Chapter 09 and chapter 10 both left attempts in the log, so clearing it keeps the count
+honest for the signup below:
 
 ```sh
 npm run db:query -- "DELETE FROM request_log"
