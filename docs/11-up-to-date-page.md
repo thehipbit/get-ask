@@ -75,10 +75,10 @@ Read the body again: "Sign up on the front page". The form is not on the front p
 page has a button that leads here. The words were written in chapter 08, before this page existed,
 and now the page exists and the copy is wrong.
 
-So the first thing this chapter does is fix the copy. In `scripts/seed.sql`, replace the insert:
+So the first thing this chapter does is fix the copy. In `scripts/seed.sql`, replace the
+`INSERT OR REPLACE` statement with:
 
 ```sql
--- The first announcement, so the "Up to Date" page has something to show.
 INSERT OR REPLACE INTO announcements (slug, title, body, published_at)
 VALUES (
 	'first-announcement',
@@ -88,9 +88,10 @@ VALUES (
 );
 ```
 
-Two things in there. The words now match what the site does — one email to confirm the address,
-one when ASK is ready — and `INSERT OR REPLACE` means running the seed again updates the row
-instead of failing on the unique slug.
+One line of that statement changed: the body. The words now match what the site does — one email
+to confirm the address, one when ASK is ready. The `INSERT OR REPLACE` was already there in
+chapter 08, and it is what lets you run the seed again: it updates the row instead of failing on
+the unique slug.
 
 Run it:
 
@@ -103,7 +104,7 @@ npm run db:query -- "SELECT body FROM announcements"
 ```
 
 ```
-        "body": "Join the waitlist on this page and we will email you once to confirm your address, and once more when ASK is ready to try.",
+        "body": "Join the waitlist on this page and we will email you once to confirm your address, and once more when ASK is ready to try."
 ```
 
 ## 3. Reading the announcements
@@ -242,7 +243,8 @@ import type { Actions, PageServerLoad } from './$types';
 `fail`, `signUp` and `Actions` were already there from chapters 09 and 10; `PageServerLoad` is new,
 because this file now has a `load` as well as an action.
 
-Then add the load function, above the `/** The waitlist form. */` comment:
+Then add the load function, above the doc comment that introduces the `actions` object — the
+comment whose second line is `* The waitlist form.`:
 
 ```ts
 /**
@@ -409,7 +411,10 @@ page. The heading levels run `h1` → `h2` → `h3` and never skip a level.
 
 **Dates are `<time>` elements.** The visible text is "16 November 2026"; the `datetime` attribute
 is `2026-11-16T09:00:00.000Z`, which a machine can read. `formatDate()` is the same function the
-blog uses, so every date on the site is written the same way.
+blog uses, so every date on the site is written the same way. One caveat: `formatDate()` formats in
+the reader's own timezone, so somebody reading in New York sees "15 November 2026" for the same
+announcement, and the blog teasers below it can show a day earlier than their `datetime` says. The
+machine-readable value is always the UTC one.
 
 **The teasers link with `resolve()`.** `resolve('/blog/[slug]', { slug: post.slug })` builds the
 address of a post from its slug, so a post that is renamed does not leave a broken link behind.
@@ -443,8 +448,9 @@ curl -s http://localhost:5173/up-to-date | grep -oE "<h[1-3][^>]*>[^<]*</h[1-3]>
 <h2 id="blog-heading" class="text-2xl font-semibold tracking-tight">From the blog</h2>
 ```
 
-That is the outline of the page: one `h1`, three `h2` sections, and the announcement under the
-first of them. No level is skipped.
+That is most of the outline of the page: one `h1`, three `h2` sections, and the announcement
+under the first of them. No level is skipped. The three blog post headings are missing from the
+output because they wrap a link, and the pattern stops at the first `<`.
 
 The announcement is written out in full, not linked to:
 
@@ -493,8 +499,10 @@ npm run db:query -- "DELETE FROM announcements WHERE slug = 'early-access'"
 
 ### The form still works
 
-Clear the rate limiter first — it counts submissions from your address, and the signups from
-chapters 09 and 10 are still in the log, so the next signup would be turned away with a `429`:
+Clear the rate limiter first. The log holds attempts, not signups — every time somebody posts the
+form, a row goes in, successful or not — and the limit is five attempts an hour from one address.
+Chapter 09 and chapter 10 both left attempts in the log, so clearing it keeps the count honest
+for the signup below:
 
 ```sh
 npm run db:query -- "DELETE FROM request_log"
