@@ -411,10 +411,11 @@ page. The heading levels run `h1` → `h2` → `h3` and never skip a level.
 
 **Dates are `<time>` elements.** The visible text is "16 November 2026"; the `datetime` attribute
 is `2026-11-16T09:00:00.000Z`, which a machine can read. `formatDate()` is the same function the
-blog uses, so every date on the site is written the same way. One caveat: `formatDate()` formats in
-the reader's own timezone, so somebody reading in New York sees "15 November 2026" for the same
-announcement, and the blog teasers below it can show a day earlier than their `datetime` says. The
-machine-readable value is always the UTC one.
+blog uses, so every date on the site is written the same way. One caveat: `formatDate()` has no
+`timeZone`, so it formats in whatever timezone the runtime is in — the server renders the page
+first, and Svelte redraws it in the browser's timezone. A blog post is dated at midnight UTC, so a
+reader in New York sees "18 March 2026" for a post whose `datetime` says the 19th. The
+announcement is published at 09:00 UTC, so it still reads as the 16th everywhere east of UTC−9.
 
 **The teasers link with `resolve()`.** `resolve('/blog/[slug]', { slug: post.slug })` builds the
 address of a post from its slug, so a post that is renamed does not leave a broken link behind.
@@ -449,8 +450,9 @@ curl -s http://localhost:5173/up-to-date | grep -oE "<h[1-3][^>]*>[^<]*</h[1-3]>
 ```
 
 That is most of the outline of the page: one `h1`, three `h2` sections, and the announcement
-under the first of them. No level is skipped. The three blog post headings are missing from the
-output because they wrap a link, and the pattern stops at the first `<`.
+under the first of them. No level is skipped. The blog post headings are missing from the output
+because the pattern only matches a heading whose text is plain text, and those headings wrap a
+link.
 
 The announcement is written out in full, not linked to:
 
@@ -500,9 +502,9 @@ npm run db:query -- "DELETE FROM announcements WHERE slug = 'early-access'"
 ### The form still works
 
 Clear the rate limiter first. The log holds attempts, not signups — every time somebody posts the
-form, a row goes in, successful or not — and the limit is five attempts an hour from one address.
-Chapter 09 and chapter 10 both left attempts in the log, so clearing it keeps the count honest
-for the signup below:
+form with a valid address and the box ticked, a row goes in, whether or not it turns into a
+signup — and the limit is five attempts an hour from one address. Chapter 09 and chapter 10 both
+left attempts in the log, so clearing it keeps the count honest for the signup below:
 
 ```sh
 npm run db:query -- "DELETE FROM request_log"
@@ -614,7 +616,7 @@ npm run db:query -- "SELECT email, status FROM waitlist_signups WHERE email = 'u
 
 ```
         "email": "up-to-date@example.com",
-        "status": "pending",
+        "status": "pending"
 ```
 
 ## 10. Commit
