@@ -472,6 +472,14 @@ Join the waitlist on this page and we will email you once to confirm your addres
 The `head -1` is there because the page carries the announcement twice: once as HTML, and once in
 the data SvelteKit sends to the browser to hydrate the page.
 
+> The second copy is not a second rendering of the page, and it is not different for different
+> visitors. The announcement is one row in the `announcements` table, and everybody gets that same
+> row. What SvelteKit sends alongside the HTML is the return value of the `load` function — the
+> `announcements` array and the blog teasers — so the browser can make the page interactive
+> without asking the server for the data a second time. The `Join the waitlist` heading appears
+> only once, because it is written into the component by hand rather than read out of the
+> database.
+
 ### Publish an announcement
 
 This is the point of putting the announcements in the database. Publish one by inserting a row:
