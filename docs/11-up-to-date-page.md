@@ -392,7 +392,7 @@ Now the page itself. Replace `src/routes/up-to-date/+page.svelte` with:
 </article>
 ```
 
-Seven things worth stealing.
+Eight things worth stealing.
 
 **`latest` and `older` are derived.** The server sends the list; the page decides what to do with
 it. `data.announcements[0]` is the newest one, and `data.announcements.slice(1)` is the rest. The
@@ -420,6 +420,10 @@ post is dated at midnight UTC, so a reader in New York sees "18 March 2026" for 
 
 **The teasers link with `resolve()`.** `resolve('/blog/[slug]', { slug: post.slug })` builds the
 address of a post from its slug, so a post that is renamed does not leave a broken link behind.
+
+**The lists keep their semantics.** The base styles from chapter 02 give every list an empty
+marker instead of `list-style: none`, so Safari keeps the list in the accessibility tree and
+VoiceOver announces how many announcements there are.
 
 **The waitlist form is unchanged.** `<WaitlistForm {form} />` is the same component from chapter
 09, and `form` is still what the action returned. Nothing about the confirmation from chapter 10
