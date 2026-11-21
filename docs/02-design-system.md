@@ -146,7 +146,7 @@ Replace the contents of `src/routes/layout.css` with:
 Tailwind only emits the theme variables that are actually used. A step like `--radius-card` will
 not appear in the built CSS until a component uses it — that is tree-shaking, not a broken token.
 
-A few rules we follow, and check properly in chapter 12:
+A few rules we follow, and check properly in chapter 13:
 
 - Body text (`--color-foreground` on `--color-background`) must reach a contrast ratio of at least
   4.5:1.
@@ -381,7 +381,7 @@ npm run format
 
 Both must pass. `npm run check` is where a typo in a token name shows up: `bg-brand-60` instead of
 `bg-brand-600` is not a type error, but a wrong colour is not a type error either — that is what the
-accessibility checks in chapter 12 are for.
+accessibility checks in chapter 13 are for.
 
 ## 9. Update the status tables
 

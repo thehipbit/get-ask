@@ -6,7 +6,7 @@
 -- 1. the email is on the record, so the tutorial can read the confirmation
 --    link out of the database and click it;
 -- 2. the sending of the email is a separate step from the writing of it,
---    which is the shape chapter 15 uses when a real provider is wired up.
+--    which is the shape chapter 16 uses when a real provider is wired up.
 --
 -- A new migration, not an edit to an old one: migrations are a history.
 CREATE TABLE email_outbox (

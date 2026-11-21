@@ -2,7 +2,7 @@
  * Sending email.
  *
  * There is no mail provider yet, so "sending" means writing the email into
- * the `email_outbox` table. Chapter 15 replaces the body of `sendMail()` with
+ * the `email_outbox` table. Chapter 16 replaces the body of `sendMail()` with
  * a call to a real provider and nothing else has to change.
  *
  * The split matters: everything that *decides* to send an email only calls

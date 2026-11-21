@@ -388,7 +388,7 @@ project changes, so every clone regenerates it.
 
 The product is an accessibility tool, so the site has to practise what it preaches. We target
 **WCAG 2.2 AA**, verify it with automated checks (`axe-core`) and document manual checks in
-chapter 12.
+chapter 13.
 ````
 
 The README links into `docs/`. That folder is the tutorial itself: step 12 copies it into the app
@@ -456,7 +456,7 @@ Expected output:
 ### About component tests
 
 The scaffold also configures a browser-based test project. It has no test files yet, so `npm test`
-above only runs the Node project — that is expected, and no browser is needed yet. From chapter 13
+above only runs the Node project — that is expected, and no browser is needed yet. From chapter 14
 onwards we write component tests, and then you need a Playwright browser:
 
 ```sh

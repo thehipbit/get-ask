@@ -279,7 +279,7 @@ So we map those names onto our brand. Replace `src/routes/layout.css` with:
  * Dark mode is opt-in through a class, not the operating system setting. The
  * shadcn components ship `dark:` variants; without this line Tailwind would
  * apply them automatically whenever the reader's system is dark, and our
- * light-only palette would look broken. Chapter 12 adds the dark palette.
+ * light-only palette would look broken. Chapter 13 adds the dark palette.
  */
 @custom-variant dark (&:is(.dark *));
 
@@ -308,6 +308,21 @@ So we map those names onto our brand. Replace `src/routes/layout.css` with:
 		outline-offset: 2px;
 	}
 
+	/*
+	 * Lists keep their markers off, but they keep their semantics too.
+	 *
+	 * Tailwind's preflight sets `list-style: none` on every list, and Safari
+	 * reads that as "this list is decorative": it drops the list out of the
+	 * accessibility tree, so VoiceOver reads the items as loose text instead
+	 * of a list. An empty marker string looks exactly the same — nothing is
+	 * drawn — and Safari still treats the list as a list.
+	 */
+	ul,
+	ol,
+	menu {
+		list-style-type: '';
+	}
+
 	/* Respect the operating system's "reduce motion" setting. */
 	@media (prefers-reduced-motion: reduce) {
 		html {
@@ -334,7 +349,7 @@ Three parts are worth pointing out:
 - **`@custom-variant dark (&:is(.dark *))` makes dark mode opt-in.** The shadcn components ship
   `dark:` variants. Without this line Tailwind would apply them automatically when the reader's
   system is dark — and our light-only palette would look broken. We add the dark palette in
-  chapter 12.
+  chapter 13.
 
 Our brand scale lives in `:root` as `--brand-100` … `--brand-800`, and the semantic tokens point
 at it: `--primary: var(--brand-600)`. Change `--brand-600` and the primary buttons follow — the

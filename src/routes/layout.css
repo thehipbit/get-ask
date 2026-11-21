@@ -119,7 +119,7 @@
  * Dark mode is opt-in through a class, not the operating system setting. The
  * shadcn components ship `dark:` variants; without this line Tailwind would
  * apply them automatically whenever the reader's system is dark, and our
- * light-only palette would look broken. Chapter 12 adds the dark palette.
+ * light-only palette would look broken. Chapter 13 adds the dark palette.
  */
 @custom-variant dark (&:is(.dark *));
 

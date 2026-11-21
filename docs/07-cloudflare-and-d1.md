@@ -54,7 +54,7 @@ Three things in that block:
 - **`binding`** — the name in your code. `env.DB` is this binding.
 - **`database_name`** — the name of the database in your Cloudflare account.
 - **`database_id`** — the id Cloudflare hands out when the database is created. It is a placeholder
-  here, because the real database is created in chapter 15. Locally the id is not used at all: the
+  here, because the real database is created in chapter 16. Locally the id is not used at all: the
   local database is a file on your own machine.
 
 ## 3. The types
@@ -263,7 +263,7 @@ Four rules, which the next chapters follow without repeating them:
    `npm exec -- wrangler d1 execute get-ask --local --command "…"` and the dev server see the same
    data.
 4. **`--local` means local.** Without it, Wrangler talks to Cloudflare, which needs an account and
-   a real database id. That is chapter 15.
+   a real database id. That is chapter 16.
 
 ## 9. Update the status tables
 

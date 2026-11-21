@@ -82,4 +82,4 @@ project changes, so every clone regenerates it.
 
 The product is an accessibility tool, so the site has to practise what it preaches. We target
 **WCAG 2.2 AA**, verify it with automated checks (`axe-core`) and document manual checks in
-chapter 12.
+chapter 13.

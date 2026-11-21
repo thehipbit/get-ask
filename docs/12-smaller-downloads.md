@@ -638,7 +638,10 @@ pre-warmed one.
 
 ## 5. Update the status tables
 
-Mark chapter 12 as done. In `README.md`, in the **Status** table, replace the row for chapter 12:
+Mark chapter 12 as done.
+
+In `README.md`, in the **Status** table, replace the row for chapter 12 — the Accessibility row the
+plan had sitting there — with the row for the chapter you just built:
 
 ```
 | 12      | Accessibility                                                     | planned |
@@ -651,6 +654,9 @@ with:
 ```
 
 And move the four chapters that were planned after it down by one, so they read 13, 14, 15 and 16.
+That is the renumbering: the chapter you just built took the slot the plan had for chapter 12, the
+chapter that was planned for chapter 12 — Accessibility — moved down a row to 13, and the chapters
+planned after that — Testing, CI and Deploy — moved down a row to 14, 15 and 16.
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 12:
 

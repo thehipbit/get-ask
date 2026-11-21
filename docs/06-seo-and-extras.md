@@ -83,7 +83,7 @@ Two things to notice:
   has to change.
 - `url` is the address the site will live at. Every canonical URL, the sitemap and the feed are
   built from it, so it has to be the real address. Right now it is a placeholder for the Cloudflare
-  Workers address we deploy to in chapter 15.
+  Workers address we deploy to in chapter 16.
 - `locale` is the language of the site, in the format Open Graph expects (`en_GB`). The `<html>`
   element in `src/app.html` says `lang="en"`; change it to `lang="en-GB"` if you want the two to
   match.

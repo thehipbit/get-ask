@@ -624,12 +624,12 @@ elements the spacing and colour they need with one class. Append this to `src/ro
 	}
 
 	.prose ul {
-		list-style: disc;
+		list-style-type: disc;
 		padding-left: 1.5em;
 	}
 
 	.prose ol {
-		list-style: decimal;
+		list-style-type: decimal;
 		padding-left: 1.5em;
 	}
 
