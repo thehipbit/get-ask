@@ -337,10 +337,11 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 09      | Waitlist form                                                     | planned |
 | 10      | Double opt-in                                                     | planned |
 | 11      | Up to Date page                                                   | planned |
-| 12      | Accessibility                                                     | planned |
-| 13      | Testing                                                           | planned |
-| 14      | CI and hooks                                                      | planned |
-| 15      | Deploy                                                            | planned |
+| 12      | Smaller downloads                                                 | planned |
+| 13      | Accessibility                                                     | planned |
+| 14      | Testing                                                           | planned |
+| 15      | CI and hooks                                                      | planned |
+| 16      | Deploy                                                            | planned |
 
 ## Requirements
 
