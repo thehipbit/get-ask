@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { getPosts } from '#lib/content/posts.js';
+import { getPosts } from '#lib/server/posts.js';
 import { getAnnouncements } from '#lib/server/announcements.js';
 import { signUp } from '#lib/server/waitlist.js';
 import type { Actions, PageServerLoad } from './$types';

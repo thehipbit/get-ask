@@ -15,7 +15,13 @@ export default defineConfig({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
+				// `await` at the top level of a component, and inside `$derived`.
+				// The blog post page uses it to load the compiled Markdown of the
+				// post it is showing, which is a chunk of its own.
+				experimental: {
+					async: true
+				}
 			},
 			// mdsvex still generates `context="module"`, which Svelte 5 deprecates in
 			// favour of `module`. The warning comes from the Markdown files, not from

@@ -1,15 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Seo from '#lib/components/Seo.svelte';
-	import { getPostComponent } from '#lib/content/posts.js';
+	import { getPostComponent } from '#lib/content/post-components.js';
 	import { formatDate } from '#lib/utils/date.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	// The compiled Markdown is a component, not data, so it cannot travel
-	// through `load`. We look it up by slug instead.
-	const Post = $derived(getPostComponent(data.post.slug));
+	// through `load`. We look it up by slug instead — and because each post is
+	// its own chunk, looking one up fetches one post.
+	const Post = $derived(await getPostComponent(data.post.slug));
 </script>
 
 <Seo
