@@ -27,13 +27,14 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 06      | [SEO and extras](docs/06-seo-and-extras.md)                       | done    |
 | 07      | [Cloudflare and D1](docs/07-cloudflare-and-d1.md)                 | done    |
 | 08      | [Database schema](docs/08-database-schema.md)                     | done    |
-| 09      | Waitlist form                                                     | planned |
-| 10      | Double opt-in                                                     | planned |
-| 11      | Up to Date page                                                   | planned |
-| 12      | Accessibility                                                     | planned |
-| 13      | Testing                                                           | planned |
-| 14      | CI and hooks                                                      | planned |
-| 15      | Deploy                                                            | planned |
+| 09      | [Waitlist form](docs/09-waitlist-form.md)                         | done    |
+| 10      | [Double opt-in](docs/10-double-opt-in.md)                         | done    |
+| 11      | [Up to Date page](docs/11-up-to-date-page.md)                     | done    |
+| 12      | [Smaller downloads](docs/12-smaller-downloads.md)                 | done    |
+| 13      | Accessibility                                                     | planned |
+| 14      | Testing                                                           | planned |
+| 15      | CI and hooks                                                      | planned |
+| 16      | Deploy                                                            | planned |
 
 ## Requirements
 

@@ -472,7 +472,7 @@ The card takes a `title` and a `description` as props. That is the whole compone
 
 	<ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 		{#each features as feature (feature.title)}
-			<li class="list-none">
+			<li>
 				<FeatureCard title={feature.title} description={feature.description} />
 			</li>
 		{/each}
@@ -494,21 +494,29 @@ The card takes a `title` and a `description` as props. That is the whole compone
 		</div>
 
 		<ul class="space-y-3 text-muted-foreground">
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Questions that announce their type, their label and their options.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Questions that announce their type, their label and their options.</span>
+				</div>
 			</li>
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Errors that say what went wrong and how to fix it.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Errors that say what went wrong and how to fix it.</span>
+				</div>
 			</li>
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Progress that never relies on colour alone.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Progress that never relies on colour alone.</span>
+				</div>
 			</li>
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Works on a phone, on a slow connection, on a screen reader.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Works on a phone, on a slow connection, on a screen reader.</span>
+				</div>
 			</li>
 		</ul>
 	</div>
@@ -517,11 +525,16 @@ The card takes a `title` and a `description` as props. That is the whole compone
 <WaitlistCta />
 ```
 
-Three accessibility details:
+Four accessibility details:
 
 - Every `<section>` has an `aria-labelledby` pointing at its heading, so a screen reader can jump
   between sections by name.
 - The feature list is a real `<ul>` with `<li>` items — a list of things is a list in the markup.
+  The grid sits on the `<ul>`, not on the `<li>`s, so every item is still a list item.
+- The checklist keeps its layout on an inner `<div>`, not on the `<li>`. Safari decides whether a
+  list is a list by looking for real list items, and a `<li>` that is a flex container is not one:
+  `display: flex` on the `<li>` would cost the checklist its list semantics. The base styles from
+  chapter 02 keep the markers invisible without emptying the list out of the accessibility tree.
 - The checkmarks are decorative: `aria-hidden="true"` hides them, because the text next to them
   already says the same thing.
 

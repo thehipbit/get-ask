@@ -23,7 +23,8 @@
 		"test": "npm run test:unit -- --run",
 		"gen": "wrangler types",
 		"db:migrate": "wrangler d1 migrations apply get-ask --local",
-		"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql"
+		"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql",
+		"db:query": "wrangler d1 execute get-ask --local --command"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

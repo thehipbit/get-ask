@@ -111,6 +111,21 @@ Replace the contents of `src/routes/layout.css` with:
 		outline-offset: 2px;
 	}
 
+	/*
+	 * Lists keep their markers off, but they keep their semantics too.
+	 *
+	 * Tailwind's preflight sets `list-style: none` on every list, and Safari
+	 * reads that as "this list is decorative": it drops the list out of the
+	 * accessibility tree, so VoiceOver reads the items as loose text instead
+	 * of a list. An empty marker string looks exactly the same — nothing is
+	 * drawn — and Safari still treats the list as a list.
+	 */
+	ul,
+	ol,
+	menu {
+		list-style-type: '';
+	}
+
 	/* Respect the operating system's "reduce motion" setting. */
 	@media (prefers-reduced-motion: reduce) {
 		html {
@@ -138,6 +153,10 @@ A few rules we follow, and check properly in chapter 12:
 - Large text and interface borders need 3:1.
 - Colour never carries meaning on its own — the current page in the navigation is marked with
   `aria-current`, not only with a background colour.
+- **Lists keep their semantics.** Tailwind's preflight removes the markers from every list, and
+  Safari drops a list out of the accessibility tree when its markers are gone: VoiceOver reads the
+  items as loose text instead of "list, four items". The base styles swap `list-style: none` for
+  an empty marker string — nothing is drawn, and the list is still a list.
 
 ## 4. Base styles
 

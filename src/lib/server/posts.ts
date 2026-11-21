@@ -1,4 +1,3 @@
-import type { Component } from 'svelte';
 import { z } from 'zod';
 
 /**
@@ -16,38 +15,35 @@ export const postSchema = z.object({
 	draft: z.boolean().default(false)
 });
 
-/** The frontmatter of a post, as zod understands it. */
+/** The frontmatter of a blog post, as zod understands it. */
 export type PostFrontmatter = z.infer<typeof postSchema>;
 
 /** A post's frontmatter plus the slug it is published under. */
 export type Post = PostFrontmatter & { slug: string };
 
 /**
- * What mdsvex gives us for every Markdown file: the compiled component, and
- * the frontmatter as plain (unvalidated) data.
- */
-type PostModule = {
-	default: Component;
-	metadata: unknown;
-};
-
-/**
- * Every Markdown file in `src/content/blog`.
+ * The frontmatter of every post in `src/content/blog`.
  *
  * `import.meta.glob` is a Vite feature: the file names are known at build
  * time, so Vite replaces this call with an import of every matching file. The
  * result is that adding a post is enough — no index to update.
+ *
+ * `import: 'metadata'` asks for the `metadata` export only. A compiled post
+ * module exports two things: the frontmatter, and the component that renders
+ * the post. This module is only ever imported by the server, so nothing here
+ * needs the component — and asking for the metadata alone keeps the compiled
+ * Markdown out of the JavaScript the browser downloads.
  */
-const modules = import.meta.glob('/src/content/blog/*.md', { eager: true }) as Record<
-	string,
-	PostModule
->;
+const frontmatter = import.meta.glob('/src/content/blog/*.md', {
+	eager: true,
+	import: 'metadata'
+}) as Record<string, unknown>;
 
-function readPost(path: string, module: PostModule): Post {
+function readPost(path: string, metadata: unknown): Post {
 	// "/src/content/blog/hello.md" -> "hello"
 	const slug = path.split('/').pop()?.replace(/\.md$/, '') ?? '';
 
-	const result = postSchema.safeParse(module.metadata);
+	const result = postSchema.safeParse(metadata);
 
 	if (!result.success) {
 		throw new Error(`Invalid frontmatter in ${path}:\n${z.prettifyError(result.error)}`);
@@ -56,8 +52,8 @@ function readPost(path: string, module: PostModule): Post {
 	return { slug, ...result.data };
 }
 
-const allPosts = Object.entries(modules)
-	.map(([path, module]) => readPost(path, module))
+const allPosts = Object.entries(frontmatter)
+	.map(([path, metadata]) => readPost(path, metadata))
 	.sort((a, b) => b.date.getTime() - a.date.getTime());
 
 /** Every published post, newest first. Drafts are left out. */
@@ -68,16 +64,4 @@ export function getPosts(): Post[] {
 /** One published post by slug, or `undefined` if there is no such post. */
 export function getPost(slug: string): Post | undefined {
 	return getPosts().find((post) => post.slug === slug);
-}
-
-/**
- * The compiled Markdown component for a post.
- *
- * The component is not data — it cannot be sent to the browser as JSON — so
- * the page component looks it up by slug instead of receiving it from `load`.
- */
-export function getPostComponent(slug: string): Component | undefined {
-	const entry = Object.entries(modules).find(([path]) => path.endsWith(`/${slug}.md`));
-
-	return entry?.[1].default;
 }

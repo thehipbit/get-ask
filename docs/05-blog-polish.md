@@ -282,8 +282,8 @@ the shape of the data is the same. The difference is who produces it.
 ### The post page is different
 
 The post page keeps its universal `+page.ts`, because it needs the compiled Markdown itself — the
-reader has to be able to see the post, and SvelteKit hydrates the page in the browser. The
-compiled Markdown has to be in the browser bundle, and there is no way around that.
+reader has to be able to see the post, and SvelteKit hydrates the page in the browser. The compiled
+Markdown has to be in the browser bundle.
 
 So the two routes have different shapes, and the reason is worth remembering:
 
@@ -291,6 +291,10 @@ So the two routes have different shapes, and the reason is worth remembering:
 | -------------- | ----------------- | ------------------------------------------------------------ |
 | `/blog`        | `+page.server.ts` | It only needs metadata, which the server can do.             |
 | `/blog/[slug]` | `+page.ts`        | It needs the compiled Markdown, so the browser needs it too. |
+
+> **A note on that table.** It is right about today, and it will not be right for ever. The browser
+> needs the compiled Markdown of the post it is showing — not of every post on the site. Chapter 12
+> gives each post its own chunk, and the post page's load becomes a server load too.
 
 ### Measuring it
 
@@ -332,6 +336,9 @@ unless the `experimental.async` compiler option is `true`
 
 We are not turning on an experimental compiler flag to save 60 kB on a page with three posts. When
 the blog is big enough for it to matter, we will.
+
+> **Chapter 12 does this.** It gives each post its own chunk, so opening one post does not download
+> the other two, and it moves the post page's metadata to the server to match the index.
 
 ## 6. Update the status tables
 

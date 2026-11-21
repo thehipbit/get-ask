@@ -1,4 +1,4 @@
-import { getPosts } from '#lib/content/posts.js';
+import { getPosts } from '#lib/server/posts.js';
 import { site } from '#lib/config.js';
 import { escapeXml } from '#lib/utils/xml.js';
 
@@ -16,7 +16,8 @@ const pages = [
 	{ path: '/blog', priority: '0.8' },
 	{ path: '/up-to-date', priority: '0.5' },
 	{ path: '/about', priority: '0.3' },
-	{ path: '/privacy', priority: '0.3' }
+	{ path: '/privacy', priority: '0.3' },
+	{ path: '/terms', priority: '0.3' }
 ];
 
 export function GET() {

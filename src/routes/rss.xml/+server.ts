@@ -1,4 +1,4 @@
-import { getPosts } from '#lib/content/posts.js';
+import { getPosts } from '#lib/server/posts.js';
 import { site, siteLanguage } from '#lib/config.js';
 import { toRfc822 } from '#lib/utils/date.js';
 import { escapeXml } from '#lib/utils/xml.js';

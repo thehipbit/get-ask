@@ -16,15 +16,16 @@ SvelteKit app plus the understanding of how every piece works.
 | 06  | [SEO and extras](06-seo-and-extras.md)                       | Meta tags, sitemap, RSS, legal pages, 404                                          |
 | 07  | [Cloudflare and D1](07-cloudflare-and-d1.md)                 | Local D1 development against a real database                                       |
 | 08  | [Database schema](08-database-schema.md)                     | Tables, migrations, seed data                                                      |
-| 09  | Waitlist form                                                | Signup form with validation and rate limiting                                      |
-| 10  | Double opt-in                                                | Confirmation tokens and the `/confirm` route                                       |
-| 11  | Up to Date page                                              | Latest announcement, waitlist form, blog teasers                                   |
-| 12  | Accessibility                                                | WCAG 2.2 AA hardening and automated checks                                         |
-| 13  | Testing                                                      | Unit, component and end-to-end test suites                                         |
-| 14  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
-| 15  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
+| 09  | [Waitlist form](09-waitlist-form.md)                         | Signup form with validation, rate limiting and consent                             |
+| 10  | [Double opt-in](10-double-opt-in.md)                         | Confirmation tokens and the `/confirm` route                                       |
+| 11  | [Up to Date page](11-up-to-date-page.md)                     | Latest announcement, waitlist form, blog teasers                                   |
+| 12  | [Smaller downloads](12-smaller-downloads.md)                 | One chunk per post, and no downloading on hover                                    |
+| 13  | Accessibility                                                | WCAG 2.2 AA hardening and automated checks                                         |
+| 14  | Testing                                                      | Unit, component and end-to-end test suites                                         |
+| 15  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
+| 16  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapters 09–15 are not written yet. Each one will land here as a commit.
+Chapters 13–16 are not written yet. Each one will land here as a commit.
 
 ## The stack
 
@@ -37,6 +38,8 @@ Chapters 09–15 are not written yet. Each one will land here as a commit.
 ## Conventions used in these chapters
 
 - Commands are shown in full and are safe to copy.
+- **Each chapter's own file is committed with the chapter.** `docs/NN-*.md` is part of the commit the
+  chapter asks for at the end.
 - Every chapter ends with a **Checkpoint**: the commands to run and the output to expect.
 - Comments in code explain _why_, not _what_.
 - If a command is destructive, it is called out before you run it.

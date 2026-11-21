@@ -12,6 +12,6 @@ INSERT OR REPLACE INTO announcements (slug, title, body, published_at)
 VALUES (
 	'first-announcement',
 	'The waitlist is open',
-	'Sign up on the front page and we will tell you when ASK is ready to try.',
-	'2026-11-16 09:00:00'
+	'Join the waitlist on this page and we will email you once to confirm your address, and once more when ASK is ready to try.',
+	'2026-11-16T09:00:00.000Z'
 );

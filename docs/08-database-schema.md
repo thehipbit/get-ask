@@ -41,15 +41,23 @@ is where Wrangler looks for migrations — and put this in `migrations/0001_init
 --
 -- One row per person who signs up. The address is unique, so signing up twice
 -- is not two rows: the form updates the row that is already there.
+--
+-- Every timestamp in this database is an ISO 8601 string in UTC, with
+-- milliseconds: 2026-11-18T10:30:58.720Z. SQLite has no date type, so the
+-- format is a promise the schema keeps, and the CHECK constraints below are
+-- what keep it. See the "Timestamps" section of the chapter.
 CREATE TABLE waitlist_signups (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	email TEXT NOT NULL UNIQUE,
 	status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed')),
 	-- The hash of the confirmation token, never the token itself.
 	token_hash TEXT,
-	token_expires_at TEXT,
-	created_at TEXT NOT NULL DEFAULT (datetime('now')),
-	confirmed_at TEXT,
+	token_expires_at TEXT
+		CHECK (token_expires_at IS strftime('%Y-%m-%dT%H:%M:%fZ', token_expires_at)),
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		CHECK (created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at)),
+	confirmed_at TEXT
+		CHECK (confirmed_at IS strftime('%Y-%m-%dT%H:%M:%fZ', confirmed_at)),
 	-- A hash of the address the signup came from, for rate limiting.
 	ip_hash TEXT
 );
@@ -63,7 +71,8 @@ CREATE TABLE announcements (
 	slug TEXT NOT NULL UNIQUE,
 	title TEXT NOT NULL,
 	body TEXT NOT NULL,
-	published_at TEXT NOT NULL DEFAULT (datetime('now'))
+	published_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		CHECK (published_at IS strftime('%Y-%m-%dT%H:%M:%fZ', published_at))
 );
 
 CREATE INDEX announcements_published_at_idx ON announcements (published_at DESC);
@@ -71,7 +80,8 @@ CREATE INDEX announcements_published_at_idx ON announcements (published_at DESC)
 -- One row per form submission, used to rate limit the form.
 CREATE TABLE request_log (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	created_at TEXT NOT NULL DEFAULT (datetime('now')),
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		CHECK (created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at)),
 	ip_hash TEXT NOT NULL,
 	route TEXT NOT NULL
 );
@@ -81,7 +91,8 @@ CREATE INDEX request_log_lookup_idx ON request_log (ip_hash, route, created_at);
 -- A record of what happened, for support and for the audit trail.
 CREATE TABLE audit_log (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	created_at TEXT NOT NULL DEFAULT (datetime('now')),
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		CHECK (created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at)),
 	event TEXT NOT NULL,
 	detail TEXT
 );
@@ -99,6 +110,8 @@ Read it once before you run it. A few decisions are worth knowing about:
 - **`ip_hash`** — a hash of the address the request came from. The raw address is never stored.
 - **The indexes** — the queries the site actually runs are on `status`, `token_hash` and
   `(ip_hash, route, created_at)`, so those are the columns that get indexes.
+- **The timestamps** are text, and the schema says which text. The end of the next section explains
+  why, and shows the database refusing a timestamp that is not in our format.
 
 ## 3. Apply it
 
@@ -108,7 +121,8 @@ after the `"gen"` line:
 
 ```json
 "db:migrate": "wrangler d1 migrations apply get-ask --local",
-"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql"
+"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql",
+"db:query": "wrangler d1 execute get-ask --local --command"
 ```
 
 The `"gen"` line is the last one in the block today, so it needs a comma after it now:
@@ -133,11 +147,21 @@ The whole block then looks like this:
 		"test": "npm run test:unit -- --run",
 		"gen": "wrangler types",
 		"db:migrate": "wrangler d1 migrations apply get-ask --local",
-		"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql"
+		"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql",
+		"db:query": "wrangler d1 execute get-ask --local --command"
 	},
 ```
 
-(The `db:seed` script is added in section 4, but it is easier to add both lines at once.)
+(The `db:seed` script is used in section 4, and `db:query` in sections 3, 4 and 5, but it is easier
+to add all three lines at once.)
+
+The `db:query` script ends in `--command` with nothing after it. That is deliberate: whatever you write after the script name is the SQL. Give it a query and it runs it against the local database:
+
+```sh
+npm run db:query -- "SELECT name FROM sqlite_master WHERE type = 'table'"
+```
+
+Note the `--` before the query. It tells npm "everything after this belongs to the script, not to npm", so the quoted SQL reaches Wrangler intact.
 
 Then run it:
 
@@ -166,7 +190,7 @@ attached to a terminal, as in a script or in CI —
 Check what is in the database now:
 
 ```sh
-npm exec -- wrangler d1 execute get-ask --local --command "SELECT name FROM sqlite_master WHERE type = 'table'"
+npm run db:query -- "SELECT name FROM sqlite_master WHERE type = 'table'"
 ```
 
 ```
@@ -211,6 +235,87 @@ have been applied, and only runs the new ones.
 ✅ No migrations to apply!
 ```
 
+### Timestamps
+
+SQLite has no date type. Everything is a string, and the strings you can put in a date column are
+whatever the program that wrote them felt like putting there: `2026-11-18 10:30:58`,
+`2026-11-18T10:30:58Z`, `2026-11-18T10:30:58.720Z`, `November 18, 2026`. The database cannot tell
+them apart, and it will happily compare two of them as text.
+
+So we pick one format and make the schema enforce it. Every timestamp in this database is **ISO 8601
+in UTC, with milliseconds**:
+
+```
+2026-11-18T10:30:58.720Z
+```
+
+The `Z` says UTC. The milliseconds are what JavaScript's `Date.toISOString()` produces, so the two
+halves of this project — the SQL and the TypeScript — write the same string without anybody having
+to convert between them.
+
+The enforcement is a `CHECK` constraint on every timestamp column:
+
+```sql
+created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	CHECK (created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at))
+```
+
+Read it as: _this column is fine if the database can turn it back into itself._ `strftime` formats
+a date-time value, and if the value is not a date-time value it returns `NULL` instead of a string.
+The `IS` is doing the work — in SQLite, `=` with a `NULL` on either side gives `NULL`, and a
+`CHECK` constraint only fails when the expression is _false_, so `NULL` would let anything through.
+`IS` compares `NULL` to `NULL` and says yes.
+
+That means the constraint catches two different things. This one is a perfectly good timestamp in
+SQLite's own format — it is simply not _our_ format:
+
+```sh
+npm run db:query -- "INSERT INTO request_log (ip_hash, route, created_at) VALUES ('x', '/up-to-date', '2026-11-18 10:00:00')"
+```
+
+```
+✘ [ERROR] CHECK constraint failed: created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
+```
+
+And this one is not a date at all — the 45th of January does not exist, and the constraint knows it:
+
+```sh
+npm run db:query -- "INSERT INTO request_log (ip_hash, route, created_at) VALUES ('x', '/up-to-date', '2026-13-45T10:00:00.000Z')"
+```
+
+```
+✘ [ERROR] CHECK constraint failed: created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
+```
+
+Two things this buys us. First, a reader — a person in the Local Explorer, a support engineer with a
+query — can tell what every timestamp means without being told. Second, and more important, it
+closes the trap that text comparison sets: **timestamps are compared as text**, so two formats in
+one column do not compare correctly. `'2026-11-18T09:00:00.000Z' > '2026-11-18 10:00:00'` is
+_true_, even though the first timestamp is an hour earlier — `T` sorts after a space. A token that
+expired this morning would still look valid for the rest of the day. Chapter 10 writes an expiry
+date, and this is what stops it from writing it in a different format from everything else.
+
+One more thing worth knowing, because the obvious way to write this does not work. A `GLOB` pattern
+would read more like a pattern:
+
+```sql
+CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z')
+```
+
+but SQLite allows at most **ten** character classes in a `GLOB` pattern. This one has seventeen, and
+the database refuses to run it at all:
+
+```
+✘ [ERROR] LIKE or GLOB pattern too complex: SQLITE_ERROR
+```
+
+And even if it fitted, it would only check the _shape_ of the value: `2026-13-45T99:99:99.000Z`
+matches it perfectly. The `strftime` round trip checks the date as well.
+
+> If you applied this chapter before the format was settled, your local database still has the old
+> columns. Delete it and start again — section 5 has the command. Nothing is lost; the database is
+> a file that gets rebuilt from the migrations and the seed.
+
 ## 4. Some seed data
 
 The "Up to Date" page shows announcements, and there are none. Create `scripts/seed.sql`:
@@ -231,7 +336,7 @@ VALUES (
 	'first-announcement',
 	'The waitlist is open',
 	'Sign up on the front page and we will tell you when ASK is ready to try.',
-	'2026-11-16 09:00:00'
+	'2026-11-16T09:00:00.000Z'
 );
 ```
 
@@ -249,7 +354,7 @@ npm run db:seed
 Check it landed:
 
 ```sh
-npm exec -- wrangler d1 execute get-ask --local --command "SELECT title FROM announcements"
+npm run db:query -- "SELECT title FROM announcements"
 ```
 
 ```
@@ -271,7 +376,136 @@ npm exec -- wrangler d1 execute get-ask --local --command "SELECT title FROM ann
 Run the seed twice and there is still one row: `INSERT OR REPLACE` writes the same row again,
 because the `slug` is unique.
 
-## 5. Update the status tables
+The date in that row is in the format the schema insists on: ISO 8601, UTC, milliseconds. Write it
+any other way and the insert is refused.
+
+## 5. Looking at the database
+
+We have four tables and one row of data. Seeing that without writing a query for it every time is
+the whole point of a database browser, so this section covers the three ways to look.
+
+### The Local Explorer
+
+Cloudflare ships a browser-based SQL Studio for local development. It is called the **Local
+Explorer**, and it is the same experience you get in the Cloudflare dashboard for a deployed D1
+database: a table browser, a grid you can edit, and a query editor.
+
+It is served by Wrangler, at a path under the dev server. To open it, build the app and run the
+preview server:
+
+```sh
+npm run build
+npm run preview
+```
+
+Then open this in your browser:
+
+```
+http://localhost:4173/cdn-cgi/local/explorer
+```
+
+Three things worth knowing before you go looking for it:
+
+- **It is a Wrangler feature, not a SvelteKit one.** The explorer is served by `wrangler dev`, and
+  `npm run preview` is what runs that. It is not there under `npm run dev`, which runs Vite's dev
+  server instead. If you are following along with `npm run dev` open in another window, that is why
+  you cannot find it.
+- **It needs a build first.** `npm run preview` runs the built worker from
+  `.svelte-kit/cloudflare/_worker.js`, so run `npm run build` before it. The checkpoint at the end of
+  this chapter runs the build anyway.
+- **It needs Wrangler 4.118.0 or newer.** The version this project uses is newer than that, so
+  there is nothing to do — but if you are on an older Wrangler and see a 404, check
+  `npx wrangler --version` first.
+
+Now open it. You land on a page with a sidebar listing everything the local server has: **D1
+Databases**, **KV Namespaces**, **R2 Buckets**, **Workflows**, and more. Under **D1 Databases**
+there is one database, **DB**. Click it, and you get the tables: `announcements`, `audit_log`,
+`request_log` and `waitlist_signups`. Click `announcements` and you see the seeded row in a grid,
+with the columns as headings and the values underneath.
+
+From there you can do more than look:
+
+- **Add row** and **Delete row** insert and remove rows without writing SQL.
+- **Edit Schema** opens the table's structure — every column with its type, whether it is nullable,
+  its default, the constraints, and the indexes. There is an **Add Column** button there too.
+- **New Query** opens a SQL editor. You type a query, press **Run**, and the result appears below
+  as a grid, with the columns as headings. The status bar along the bottom shows how long the query
+  took and how many rows it read, which is handy later when you want to know whether an index is
+  doing its job. There is an **Export** button next to it, to save the result.
+
+The editor has the usual conveniences — the keywords are coloured as you type, and there is a
+**Format** button to tidy the query before you run it.
+
+One warning: this edits the same database the app reads from, and the local database is throwaway
+state. So feel free to poke at it.
+
+If you delete a row by accident, `npm run db:seed` puts the data back. If you delete a _table_ —
+the explorer has a **Delete Table** button — then `npm run db:migrate` will not bring it back,
+because Wrangler still believes that migration has been applied. Delete the local database
+instead, and apply the migration again:
+
+```sh
+rm -rf .wrangler/state/v3/d1
+npm run db:migrate
+npm run db:seed
+```
+
+That is the reset button for the whole local database. Nothing you do to it is permanent.
+
+### The database file itself
+
+The explorer is a convenience. The real thing underneath is a SQLite file, and you can open it in
+any SQLite tool — DB Browser for SQLite, TablePlus, DBeaver, or the `sqlite3` command line
+program.
+
+Find it with:
+
+```sh
+ls .wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite
+```
+
+That prints two files:
+
+```
+.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2b04bf514d9facfd57ed57d849e77241a7adc99d1c1545d06688b43d84248.sqlite
+.wrangler/state/v3/d1/miniflare-D1DatabaseObject/metadata.sqlite
+```
+
+The long one is your database. The other, `metadata.sqlite`, is bookkeeping for the storage engine
+and is not interesting.
+
+The long name in the middle is a hash Wrangler generates from the database's id. It is stable for
+this project, but do not write it into a script — look the file up like this every time instead:
+
+```sh
+ls .wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite | grep -v metadata
+```
+
+Two things to know about it:
+
+- **There is no file until you have migrated.** `npm run db:migrate` creates it. Before that, the
+  directory is empty.
+- **It is in write-ahead log mode**, which is how SQLite lets a reader and a writer work at the
+  same time. If the dev server is running and you open the file in a GUI, open it read-only, or
+  you may get a lock error.
+
+This is the path to use when you want to look at the data while `npm run dev` is running, without
+stopping to build anything.
+
+### Exporting it
+
+If you want the shape of the database as text — to read it, to paste into a message, or to move it
+somewhere else — export it:
+
+```sh
+npx wrangler d1 export get-ask --local --output=database.sql
+```
+
+That writes a `.sql` file with the schema and the data. The same command without `--local`
+exports the real database in Cloudflare, which is how you would get a copy of production to look at
+on your own machine.
+
+## 6. Update the status tables
 
 This chapter is done, so the status table in `README.md` changes. Find this row:
 
@@ -315,7 +549,7 @@ Then run Prettier so the table alignment stays consistent:
 npm run format
 ```
 
-## 6. Checkpoint
+## 7. Checkpoint
 
 ```sh
 npm run check
@@ -327,10 +561,10 @@ npm run build
 All four must pass. Then look at the database one more time:
 
 ```sh
-npm exec -- wrangler d1 execute get-ask --local --command "SELECT name FROM sqlite_master WHERE type = 'table'"
+npm run db:query -- "SELECT name FROM sqlite_master WHERE type = 'table'"
 ```
 
-## 7. Commit
+## 8. Commit
 
 ```sh
 git add -A

@@ -488,6 +488,9 @@ Three details:
   never update.
 - **The newest post is featured**, the rest are a list. The list is a real `<ul>`, and each post is
   an `<article>` with its own heading.
+- **The list keeps its semantics.** The base styles from chapter 02 give every list an empty marker
+  instead of `list-style: none`, so Safari keeps the list in the accessibility tree and VoiceOver
+  announces how many posts there are.
 
 ## 7. The post page
 

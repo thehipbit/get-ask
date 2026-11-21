@@ -35,7 +35,7 @@
 
 	<ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 		{#each features as feature (feature.title)}
-			<li class="list-none">
+			<li>
 				<FeatureCard title={feature.title} description={feature.description} />
 			</li>
 		{/each}
@@ -57,21 +57,29 @@
 		</div>
 
 		<ul class="space-y-3 text-muted-foreground">
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Questions that announce their type, their label and their options.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Questions that announce their type, their label and their options.</span>
+				</div>
 			</li>
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Errors that say what went wrong and how to fix it.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Errors that say what went wrong and how to fix it.</span>
+				</div>
 			</li>
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Progress that never relies on colour alone.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Progress that never relies on colour alone.</span>
+				</div>
 			</li>
-			<li class="flex gap-3">
-				<span aria-hidden="true" class="font-semibold text-primary">✓</span>
-				<span>Works on a phone, on a slow connection, on a screen reader.</span>
+			<li>
+				<div class="flex gap-3">
+					<span aria-hidden="true" class="font-semibold text-primary">✓</span>
+					<span>Works on a phone, on a slow connection, on a screen reader.</span>
+				</div>
 			</li>
 		</ul>
 	</div>

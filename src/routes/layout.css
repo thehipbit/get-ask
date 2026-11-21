@@ -148,6 +148,21 @@
 		outline-offset: 2px;
 	}
 
+	/*
+	 * Lists keep their markers off, but they keep their semantics too.
+	 *
+	 * Tailwind's preflight sets `list-style: none` on every list, and Safari
+	 * reads that as "this list is decorative": it drops the list out of the
+	 * accessibility tree, so VoiceOver reads the items as loose text instead
+	 * of a list. An empty marker string looks exactly the same — nothing is
+	 * drawn — and Safari still treats the list as a list.
+	 */
+	ul,
+	ol,
+	menu {
+		list-style-type: '';
+	}
+
 	/* Respect the operating system's "reduce motion" setting. */
 	@media (prefers-reduced-motion: reduce) {
 		html {
@@ -197,12 +212,12 @@
 	}
 
 	.prose ul {
-		list-style: disc;
+		list-style-type: disc;
 		padding-left: 1.5em;
 	}
 
 	.prose ol {
-		list-style: decimal;
+		list-style-type: decimal;
 		padding-left: 1.5em;
 	}
 

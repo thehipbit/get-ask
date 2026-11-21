@@ -20,8 +20,10 @@
 		<h2 id="collect-heading" class="text-2xl font-semibold tracking-tight">What we collect</h2>
 
 		<p class="mt-4">
-			If you join the waitlist, we store the email address you give us and the date you joined. That
-			is all. We do not set tracking cookies, and we do not run analytics.
+			If you join the waitlist, we store the email address you give us, the dates you joined, agreed
+			and confirmed, and two hashes: one of the IP address the request came from, used to rate limit
+			signups, and one of the confirmation link, so we can check it later. That is all. We do not
+			set tracking cookies, and we do not run analytics.
 		</p>
 	</section>
 
@@ -30,7 +32,14 @@
 
 		<p class="mt-4">
 			So we can tell you when ASK is ready. We send one email to confirm the address, one when the
-			kit is available, and nothing else. Every email has a link to unsubscribe.
+			kit is available, and nothing else. Every email after the confirmation has a link to
+			unsubscribe.
+		</p>
+
+		<p class="mt-4">
+			The confirmation email is the only email we send before you confirm. If you never press the
+			button on that page, we keep the address until the waitlist closes or you ask us to delete it,
+			and we never use it — we do not send anything else, and we do not pass it on.
 		</p>
 	</section>
 
