@@ -170,42 +170,22 @@ the class lives on the document, and the choice is remembered:
 	aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
 	class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
 >
-	{#if isDark}
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			class="size-5"
-			aria-hidden="true"
-		>
-			<path d="M12 3v2" />
-			<path d="M12 19v2" />
-			<path d="M3 12h2" />
-			<path d="M19 12h2" />
-			<path d="M5.6 5.6l1.4 1.4" />
-			<path d="M17 17l1.4 1.4" />
-			<path d="M18.4 5.6l-1.4 1.4" />
-			<path d="M6.6 17.4l-1.4-1.4" />
-		</svg>
-	{:else}
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			class="size-5"
-			aria-hidden="true"
-		>
-			<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
-		</svg>
-	{/if}
+	<svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    width="1em"
+    height="1em"
+    class="size-5"
+    aria-hidden="true"
+  >
+    <path class="hidden dark:inline" d="M12 4V2m0 18v2M6.414 6.414L5 5m12.728 12.728l1.414 1.414M4 12H2m18 0h2m-4.271-5.586L19.143 5M6.415 17.728L5 19.142M12 17a5 5 0 1 1 0-10a5 5 0 0 1 0 10" />
+    <path class="inline dark:hidden" d="M9 6a9 9 0 0 0 9 9c.91 0 1.787-.134 2.614-.385A9 9 0 0 1 12 21A9 9 0 0 1 9.386 3.386A9 9 0 0 0 9 6" />
+  </svg>
 </button>
 ```
 
@@ -232,11 +212,17 @@ Two gaps, two fixes.
 
 	let { children }: LayoutProps = $props();
 
-	// After every client-side navigation, move focus to the main landmark. The
-	// browser restores focus to the previous page during client-side navigation
-	// by default, which leaves a keyboard or screen-reader user on content that
-	// is no longer there. `main` has `tabindex="-1"`, so it is focusable.
-	afterNavigate(() => {
+	// After a navigation that swaps the page, move focus to the main landmark. The
+	// browser restores focus to the previous page during client-side navigation by
+	// default, which leaves a keyboard or screen-reader user on content that is no
+	// longer there. `main` has `tabindex="-1"`, so it is focusable. The initial page
+	// load is reported as a navigation of type `enter`, and on that one we keep
+	// focus at the document instead of dropping the reader into the main landmark.
+	afterNavigate(({ type }) => {
+		if (type === 'enter') {
+			return;
+		}
+
 		document.getElementById('main')?.focus();
 	});
 </script>
@@ -254,6 +240,11 @@ Two gaps, two fixes.
 
 <SiteFooter />
 ```
+
+The callback receives the navigation it belongs to, and SvelteKit reports the initial page load as a
+navigation of type `enter`. On that one the fix does nothing, so focus stays at the document — a fresh
+visitor should not land inside the main landmark before they have reached the navigation. Every later
+navigation swapped the page, so it moves focus to the main landmark.
 
 **After a failed form submit**, focus should move to the field that was wrong. The fix is an effect in
 `src/lib/components/WaitlistForm.svelte`. The form hands its errors down through the `form` prop, so

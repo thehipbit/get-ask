@@ -377,11 +377,17 @@ The root layout renders the shell around every page. Replace `src/routes/+layout
 
 	let { children }: LayoutProps = $props();
 
-	// After every client-side navigation, move focus to the main landmark. The
-	// browser restores focus to the previous page during client-side navigation
-	// by default, which leaves a keyboard or screen-reader user on content that
-	// is no longer there. `main` has `tabindex="-1"`, so it is focusable.
-	afterNavigate(() => {
+	// After a navigation that swaps the page, move focus to the main landmark. The
+	// browser restores focus to the previous page during client-side navigation by
+	// default, which leaves a keyboard or screen-reader user on content that is no
+	// longer there. `main` has `tabindex="-1"`, so it is focusable. The initial page
+	// load is reported as a navigation of type `enter`, and on that one we keep
+	// focus at the document instead of dropping the reader into the main landmark.
+	afterNavigate(({ type }) => {
+		if (type === 'enter') {
+			return;
+		}
+
 		document.getElementById('main')?.focus();
 	});
 </script>
@@ -407,9 +413,11 @@ Two accessibility details in there:
 - `<nav aria-label="Main">` names the navigation landmark, so a screen-reader user can jump to it
   directly.
 
-And one more, added in chapter 13: after every client-side navigation the focus moves to `<main>`,
-so a keyboard or screen-reader user is not left on the previous page's context when the content
-swaps. Without it, the browser keeps the focus where it was and the new page is simply not spoken.
+And one more, added in chapter 13: after every client-side navigation the focus moves to `<main>`, so
+a keyboard or screen-reader user is not left on the previous page's context when the content swaps.
+Without it, the browser keeps the focus where it was and the new page is simply not spoken. The
+initial page load is left alone, so focus starts at the document rather than being dropped into
+`<main>`.
 
 ## 7. Honest links
 

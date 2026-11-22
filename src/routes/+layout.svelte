@@ -9,11 +9,17 @@
 
 	let { children }: LayoutProps = $props();
 
-	// After every client-side navigation, move focus to the main landmark. The
-	// browser restores focus to the previous page during client-side navigation
-	// by default, which leaves a keyboard or screen-reader user on content that
-	// is no longer there. `main` has `tabindex="-1"`, so it is focusable.
-	afterNavigate(() => {
+	// After a navigation that swaps the page, move focus to the main landmark. The
+	// browser restores focus to the previous page during client-side navigation by
+	// default, which leaves a keyboard or screen-reader user on content that is no
+	// longer there. `main` has `tabindex="-1"`, so it is focusable. The initial page
+	// load is reported as a navigation of type `enter`, and on that one we keep
+	// focus at the document instead of dropping the reader into the main landmark.
+	afterNavigate(({ type }) => {
+		if (type === 'enter') {
+			return;
+		}
+
 		document.getElementById('main')?.focus();
 	});
 </script>
