@@ -22,6 +22,21 @@
 			consentError?: string;
 		} | null;
 	} = $props();
+
+	let emailInput = $state<HTMLInputElement | null>(null);
+	let consentInput = $state<HTMLInputElement | null>(null);
+
+	// When the action answers with an error, move focus to the field it is about.
+	// The message is announced with `role="alert"`, but a keyboard or screen-reader
+	// user should land on the field, not have to find it by hand after their input
+	// turned out to be wrong.
+	$effect(() => {
+		if (form?.emailError) {
+			emailInput?.focus();
+		} else if (form?.consentError) {
+			consentInput?.focus();
+		}
+	});
 </script>
 
 <form method="POST" class="mt-8 max-w-md">
@@ -29,6 +44,7 @@
 		<label for="waitlist-email" class="text-sm font-medium">Email address</label>
 
 		<input
+			bind:this={emailInput}
 			id="waitlist-email"
 			name="email"
 			type="email"
@@ -50,6 +66,7 @@
 
 	<div class="mt-4 flex items-start gap-3">
 		<input
+			bind:this={consentInput}
 			id="waitlist-consent"
 			name="consent"
 			type="checkbox"

@@ -223,13 +223,17 @@ Create `src/lib/components/Wordmark.svelte`:
 
 ### The header
 
-The header holds the wordmark and the main navigation. Two details are worth copying:
+The header holds the wordmark, the main navigation and the manual theme switch. Three details are
+worth copying:
 
 - `aria-current="page"` marks the page you are on, so it is announced by screen readers.
 - The links are written with `resolve()` instead of raw strings. The ESLint rule
   `svelte/no-navigation-without-resolve` enforces this: `resolve()` produces the correct URL when
   the site is deployed under a sub-path. Ignore the rule and you get a site that breaks the day
   someone puts it behind `/ask/`.
+- The theme switch toggles a `dark` class on the `<html>` element. The class is what the `dark:`
+  variants in the components react to, and it is what the dark palette in `layout.css` overrides.
+  The switch itself arrives in chapter 13, together with the dark palette.
 
 Create `src/lib/components/SiteHeader.svelte`:
 
@@ -237,6 +241,7 @@ Create `src/lib/components/SiteHeader.svelte`:
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import Wordmark from '#lib/components/Wordmark.svelte';
 
 	const links = [
@@ -250,29 +255,91 @@ Create `src/lib/components/SiteHeader.svelte`:
 	function isCurrent(href: string): boolean {
 		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 	}
+
+	// The theme. Dark mode is opt-in through a class on `<html>`, toggled here by
+	// hand (chapter 13) and remembered between visits in `localStorage`.
+	let isDark = $state(false);
+
+	function toggleTheme(): void {
+		isDark = !isDark;
+		document.documentElement.classList.toggle('dark', isDark);
+		localStorage.setItem('theme', isDark ? 'dark' : 'light');
+	}
+
+	// The saved theme is applied before first paint by the script in `app.html`;
+	// here we read it back so the switch shows the theme that is actually on.
+	onMount(() => {
+		isDark = localStorage.getItem('theme') === 'dark';
+	});
 </script>
 
 <header class="border-b border-border bg-surface">
 	<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
 		<Wordmark />
 
-		<nav aria-label="Main">
-			<ul class="flex items-center gap-1">
-				{#each links as link (link.href)}
-					<li>
-						<a
-							href={resolve(link.href)}
-							aria-current={isCurrent(link.href) ? 'page' : undefined}
-							class="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-							class:bg-brand-100={isCurrent(link.href)}
-							class:text-brand-700={isCurrent(link.href)}
-						>
-							{link.label}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</nav>
+		<div class="flex items-center gap-3">
+			<button
+				type="button"
+				onclick={toggleTheme}
+				aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+				class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+			>
+				{#if isDark}
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="size-5"
+						aria-hidden="true"
+					>
+						<path d="M12 3v2" />
+						<path d="M12 19v2" />
+						<path d="M3 12h2" />
+						<path d="M19 12h2" />
+						<path d="M5.6 5.6l1.4 1.4" />
+						<path d="M17 17l1.4 1.4" />
+						<path d="M18.4 5.6l-1.4 1.4" />
+						<path d="M6.6 17.4l-1.4-1.4" />
+					</svg>
+				{:else}
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="size-5"
+						aria-hidden="true"
+					>
+						<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
+					</svg>
+				{/if}
+			</button>
+
+			<nav aria-label="Main">
+				<ul class="flex items-center gap-1">
+					{#each links as link (link.href)}
+						<li>
+							<a
+								href={resolve(link.href)}
+								aria-current={isCurrent(link.href) ? 'page' : undefined}
+								class="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+								class:bg-brand-100={isCurrent(link.href)}
+								class:text-brand-700={isCurrent(link.href)}
+							>
+								{link.label}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
+		</div>
 	</div>
 </header>
 ```
@@ -302,12 +369,21 @@ The root layout renders the shell around every page. Replace `src/routes/+layout
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import { afterNavigate } from '$app/navigation';
 	import type { LayoutProps } from './$types';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SkipLink from '#lib/components/SkipLink.svelte';
 
 	let { children }: LayoutProps = $props();
+
+	// After every client-side navigation, move focus to the main landmark. The
+	// browser restores focus to the previous page during client-side navigation
+	// by default, which leaves a keyboard or screen-reader user on content that
+	// is no longer there. `main` has `tabindex="-1"`, so it is focusable.
+	afterNavigate(() => {
+		document.getElementById('main')?.focus();
+	});
 </script>
 
 <svelte:head>
@@ -330,6 +406,10 @@ Two accessibility details in there:
   focus into it when the link is followed.
 - `<nav aria-label="Main">` names the navigation landmark, so a screen-reader user can jump to it
   directly.
+
+And one more, added in chapter 13: after every client-side navigation the focus moves to `<main>`,
+so a keyboard or screen-reader user is not left on the previous page's context when the content
+swaps. Without it, the browser keeps the focus where it was and the new page is simply not spoken.
 
 ## 7. Honest links
 

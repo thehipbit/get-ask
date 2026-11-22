@@ -4,6 +4,19 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			// Apply the saved theme before first paint, so a reader who chose dark
+			// mode does not get a flash of the light palette first. The class lives
+			// on <html>; Tailwind's `dark:` variants pick it up through the custom
+			// variant declared in `src/routes/layout.css`.
+			try {
+				if (localStorage.getItem('theme') === 'dark') {
+					document.documentElement.classList.add('dark');
+				}
+			} catch {
+				// Private browsing and similar: fall back to light mode.
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="tap">

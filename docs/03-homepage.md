@@ -236,6 +236,66 @@ So we map those names onto our brand. Replace `src/routes/layout.css` with:
 }
 
 /*
+ * Dark mode.
+ *
+ * The class is opt-in: it is toggled by the manual switch in the header, and
+ * the reader can also ask the operating system for dark colours — but the
+ * class is what we style against, because we do not want the site to follow
+ * the system while the palette is still being worked on.
+ *
+ * Every token below is the dark counterpart of the light value in `:root`.
+ * The values are picked so text keeps a contrast ratio of at least 4.5:1
+ * against its background in dark mode as well — the same WCAG 2.2 AA bar the
+ * light palette was checked against in chapter 02.
+ */
+.dark {
+	/* Surfaces and text, stepped down from the light values. */
+	--background: oklch(0.16 0.02 275);
+	--foreground: oklch(0.92 0.02 275);
+	--card: oklch(0.2 0.03 275);
+	--card-foreground: oklch(0.92 0.02 275);
+
+	--primary: oklch(0.7 0.08 275);
+	--primary-foreground: oklch(0.16 0.02 275);
+
+	--secondary: oklch(0.24 0.03 275);
+	--secondary-foreground: oklch(0.9 0.02 275);
+
+	--muted: oklch(0.24 0.03 275);
+	--muted-foreground: oklch(0.72 0.03 275);
+
+	--accent: oklch(0.24 0.03 275);
+	--accent-foreground: oklch(0.9 0.02 275);
+
+	--destructive: oklch(0.62 0.18 25);
+
+	--border: oklch(0.3 0.03 275);
+	--input: oklch(0.3 0.03 275);
+	--ring: oklch(0.7 0.08 275);
+
+	/* The brand scale, retuned for a dark background. The mid steps have to be
+	   light enough that white text keeps its contrast on them. */
+	--brand-100: oklch(0.28 0.05 275);
+	--brand-300: oklch(0.75 0.1 275);
+	--brand-500: oklch(0.65 0.15 275);
+	--brand-600: oklch(0.7 0.08 275);
+	--brand-700: oklch(0.78 0.1 275);
+	--brand-800: oklch(0.85 0.05 275);
+
+	/*
+	 * Code. On a dark background the same hues need a higher lightness to clear
+	 * 4.5:1 against the darker code background (`--muted`).
+	 */
+	--code-comment: oklch(0.75 0.03 275);
+	--code-keyword: oklch(0.68 0.16 25);
+	--code-string: oklch(0.68 0.1 150);
+	--code-attribute: oklch(0.68 0.13 250);
+	--code-function: oklch(0.68 0.11 300);
+	--code-number: oklch(0.66 0.12 60);
+	--code-punctuation: oklch(0.75 0.03 275);
+}
+
+/*
  * Map the raw values onto Tailwind's colour utilities.
  *
  * `inline` means the utility uses the value as written, so `--color-primary`
