@@ -8,9 +8,9 @@ import { z } from 'zod';
  * a message that names the file — instead of breaking a page at runtime.
  */
 export const postSchema = z.object({
-	title: z.string().min(1),
-	summary: z.string().min(1),
-	date: z.coerce.date(),
+	title: z.string().min(1).max(200).trim(),
+	summary: z.string().min(1).max(500).trim(),
+	date: z.coerce.date().transform((v) => new Date(v)),
 	tags: z.array(z.string()).default([]),
 	draft: z.boolean().default(false)
 });
