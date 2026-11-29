@@ -759,19 +759,21 @@ the sort of thing that silently breaks. Create `src/lib/content/posts.spec.ts`:
 import { describe, expect, it } from 'vitest';
 import { getPost, getPosts } from './posts';
 
-describe('blog posts', () => {
-	it('publishes the posts newest first', () => {
-		const dates = getPosts().map((post) => post.date.getTime());
-
-		expect([...dates].sort((a, b) => b - a)).toEqual(dates);
-	});
-
+describe('getPost', () => {
 	it('finds a post by its slug', () => {
 		expect(getPost('why-we-are-building-ask')?.title).toBe('Why we are building ASK');
 	});
 
 	it('has no post for an unknown slug', () => {
 		expect(getPost('no-such-post')).toBeUndefined();
+	});
+});
+
+describe('getPosts', () => {
+	it('publishes the posts newest first', () => {
+		const dates = getPosts().map((post) => post.date.getTime());
+
+		expect([...dates].sort((a, b) => b - a)).toEqual(dates);
 	});
 
 	it('gives every post a date and a summary', () => {
@@ -799,6 +801,12 @@ describe('blog posts', () => {
 	});
 });
 ```
+
+Each function gets a `describe` of its own, named after the function — the same shape as the date
+tests earlier in this chapter. Inside it, the `it` titles say what should happen rather than what is
+being called: "publishes the posts newest first", "refuses a limit that is not a whole number of
+posts". A failing test shows its name first, and that name should tell you what broke without
+opening the file.
 
 ## 11. Update the status tables
 
