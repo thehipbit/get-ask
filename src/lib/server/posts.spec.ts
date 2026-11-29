@@ -22,4 +22,21 @@ describe('blog posts', () => {
 			expect(post.summary.length).toBeGreaterThan(0);
 		}
 	});
+
+	it('limits the list to the newest posts', () => {
+		const posts = getPosts(2);
+
+		expect(posts).toHaveLength(2);
+		expect(posts).toEqual(getPosts().slice(0, 2));
+	});
+
+	it('returns every post when the limit is bigger than the blog', () => {
+		expect(getPosts(100)).toEqual(getPosts());
+	});
+
+	it('refuses a limit that is not a whole number of posts', () => {
+		expect(() => getPosts(0)).toThrow(/whole number of posts/);
+		expect(() => getPosts(-1)).toThrow(/whole number of posts/);
+		expect(() => getPosts(1.5)).toThrow(/whole number of posts/);
+	});
 });

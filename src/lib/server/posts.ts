@@ -56,12 +56,34 @@ const allPosts = Object.entries(frontmatter)
 	.map(([path, metadata]) => readPost(path, metadata))
 	.sort((a, b) => b.date.getTime() - a.date.getTime());
 
-/** Every published post, newest first. Drafts are left out. */
-export function getPosts(): Post[] {
-	return allPosts.filter((post) => !post.draft);
+/**
+ * Every published post, newest first. Drafts are left out.
+ *
+ * `allPosts` is already sorted, and `filter` keeps that order, so this list
+ * is sorted too — there is no need to sort it again.
+ */
+const publishedPosts = allPosts.filter((post) => !post.draft);
+
+/** A map of every published post keyed by slug, for O(1) lookup. */
+const publishedPostsMap = new Map(publishedPosts.map((post) => [post.slug, post] as const));
+
+/**
+ * Every published post, newest first. Drafts are left out.
+ *
+ * Pass a `limit` to get only the newest few posts — `getPosts(3)` for the
+ * three newest. A limit has to be a whole number of posts: `0`, a negative
+ * number and a fraction are all mistakes, so the function refuses them
+ * instead of quietly returning something else.
+ */
+export function getPosts(limit?: number): Post[] {
+	if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
+		throw new RangeError(`The post limit must be a whole number of posts, got ${limit}`);
+	}
+
+	return publishedPosts.slice(0, limit ?? publishedPosts.length);
 }
 
 /** One published post by slug, or `undefined` if there is no such post. */
 export function getPost(slug: string): Post | undefined {
-	return getPosts().find((post) => post.slug === slug);
+	return publishedPostsMap.get(slug);
 }

@@ -262,7 +262,7 @@ export const load: PageServerLoad = async () => {
 		// Newest first. The page shows the first one in full.
 		announcements: await getAnnouncements(),
 		// Only the newest few posts — the blog has its own page.
-		posts: getPosts().slice(0, 3)
+		posts: getPosts(3)
 	};
 };
 ```
@@ -274,7 +274,7 @@ Two choices in there:
 
 - **`getAnnouncements()`** hands back every announcement, newest first. The page decides what to do
   with them: the first one in full, the rest in a list.
-- **`getPosts().slice(0, 3)`** takes only the newest three posts. The blog has its own page; this
+- **`getPosts(3)`** takes only the newest three posts. The blog has its own page; this
   page is not a second blog.
 
 The page is a server page rather than a universal one (`+page.ts`) because it has a server action

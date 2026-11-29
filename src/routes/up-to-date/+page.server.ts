@@ -19,7 +19,7 @@ export const load: PageServerLoad = async () => {
 		// Newest first. The page shows the first one in full.
 		announcements: await getAnnouncements(),
 		// Only the newest few posts — the blog has its own page.
-		posts: getPosts().slice(0, 3)
+		posts: getPosts(3)
 	};
 };
 

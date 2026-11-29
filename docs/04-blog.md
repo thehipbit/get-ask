@@ -76,9 +76,9 @@ import { z } from 'zod';
  * a message that names the file — instead of breaking a page at runtime.
  */
 export const postSchema = z.object({
-	title: z.string().min(1),
-	summary: z.string().min(1),
-	date: z.coerce.date(),
+	title: z.string().min(1).max(200).trim(),
+	summary: z.string().min(1).max(500).trim(),
+	date: z.coerce.date().transform((v) => new Date(v)),
 	tags: z.array(z.string()).default([]),
 	draft: z.boolean().default(false)
 });
@@ -127,14 +127,36 @@ const allPosts = Object.entries(modules)
 	.map(([path, module]) => readPost(path, module))
 	.sort((a, b) => b.date.getTime() - a.date.getTime());
 
-/** Every published post, newest first. Drafts are left out. */
-export function getPosts(): Post[] {
-	return allPosts.filter((post) => !post.draft);
+/**
+ * Every published post, newest first. Drafts are left out.
+ *
+ * `allPosts` is already sorted, and `filter` keeps that order, so this list
+ * is sorted too — there is no need to sort it again.
+ */
+const publishedPosts = allPosts.filter((post) => !post.draft);
+
+/** A map of every published post keyed by slug, for O(1) lookup. */
+const publishedPostsMap = new Map(publishedPosts.map((post) => [post.slug, post] as const));
+
+/**
+ * Every published post, newest first. Drafts are left out.
+ *
+ * Pass a `limit` to get only the newest few posts — `getPosts(3)` for the
+ * three newest. A limit has to be a whole number of posts: `0`, a negative
+ * number and a fraction are all mistakes, so the function refuses them
+ * instead of quietly returning something else.
+ */
+export function getPosts(limit?: number): Post[] {
+	if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
+		throw new RangeError(`The post limit must be a whole number of posts, got ${limit}`);
+	}
+
+	return publishedPosts.slice(0, limit ?? publishedPosts.length);
 }
 
 /** One published post by slug, or `undefined` if there is no such post. */
 export function getPost(slug: string): Post | undefined {
-	return getPosts().find((post) => post.slug === slug);
+	return publishedPostsMap.get(slug);
 }
 
 /**
@@ -150,7 +172,7 @@ export function getPostComponent(slug: string): Component | undefined {
 }
 ```
 
-Four things in there are worth pointing out.
+Seven things in there are worth pointing out.
 
 **The schema is the contract.** `postSchema` says what every post must have: a title, a summary, a
 date, tags and a draft flag. `z.coerce.date()` accepts both `2026-01-15` (which YAML turns into a
@@ -186,6 +208,20 @@ it turns the list of problems into those two lines.)
 `load` cannot return it. That is why there are two functions: `getPost()` returns the frontmatter
 (which _is_ data), and `getPostComponent()` returns the compiled Markdown, which the page component
 looks up by slug.
+
+**The published list is built once.** `allPosts` holds every post, drafts included, and it is
+already sorted newest-first. `publishedPosts` is that list with the drafts taken out — and because
+`filter` keeps the order, it is sorted too, without sorting it a second time. Both the list and the
+map are built when the module loads, not on every call.
+
+**A slug is a key, so a map beats a search.** `getPost()` used to walk the whole list with `find()`
+and stop when it found a matching slug. `publishedPostsMap` holds the same posts keyed by slug, so
+the lookup is one step instead of a scan — `map.get(slug)` instead of `list.find(...)`.
+
+**A limit has to be a whole number of posts.** `getPosts(3)` hands back the three newest posts.
+`0`, a negative number and `1.5` are not counts of posts at all, so `getPosts` throws a
+`RangeError` rather than quietly returning something the caller did not ask for. A limit that is
+not given means "all of them".
 
 The import at the top of the file uses the `#lib` alias from chapter 00 — `#lib/content/posts.js`
 is `src/lib/content/posts.ts`.
@@ -743,6 +779,23 @@ describe('blog posts', () => {
 			expect(post.date instanceof Date).toBe(true);
 			expect(post.summary.length).toBeGreaterThan(0);
 		}
+	});
+
+	it('limits the list to the newest posts', () => {
+		const posts = getPosts(2);
+
+		expect(posts).toHaveLength(2);
+		expect(posts).toEqual(getPosts().slice(0, 2));
+	});
+
+	it('returns every post when the limit is bigger than the blog', () => {
+		expect(getPosts(100)).toEqual(getPosts());
+	});
+
+	it('refuses a limit that is not a whole number of posts', () => {
+		expect(() => getPosts(0)).toThrow(/whole number of posts/);
+		expect(() => getPosts(-1)).toThrow(/whole number of posts/);
+		expect(() => getPosts(1.5)).toThrow(/whole number of posts/);
 	});
 });
 ```
