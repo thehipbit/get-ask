@@ -23,3 +23,11 @@ test('moves focus to the consent checkbox when consent is missing', async () => 
 
 	expect(document.activeElement).toBe(consent);
 });
+
+test('shows the confirmation message after a successful signup', async () => {
+	const { container } = await render(WaitlistForm, { form: { success: true } });
+
+	const status = container.querySelector<HTMLElement>('[role="status"]');
+	expect(status).not.toBeNull();
+	expect(status?.textContent).toContain('Almost there');
+});

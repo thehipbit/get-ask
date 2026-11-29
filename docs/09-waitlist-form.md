@@ -291,7 +291,7 @@ export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email
  *
  * A hash of an IP address is only useful if nobody can turn it back into the
  * address, so the hash is salted. This salt is hard-coded, which is fine for a
- * local database and not fine in production — chapter 16 puts a real secret in
+ * local database and not fine in production — chapter 17 puts a real secret in
  * the environment. A hard-coded salt is not much of a secret at all: it is in
  * this file, so anyone can take a list of IP addresses and hash them until one
  * matches. That is why production needs a real secret.

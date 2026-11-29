@@ -37,7 +37,7 @@ month in one screen.
 
 **The page is not prerendered.** The blog is static — it is rendered once, at build time, and served
 as HTML files. This page has a form, and a form needs a server; it also reads the database on every
-request, so that a new announcement shows up straight away. Chapter 16 puts the whole site on
+request, so that a new announcement shows up straight away. Chapter 17 puts the whole site on
 Cloudflare Workers, where the server is already there.
 
 ## 2. The seeded announcement

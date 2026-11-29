@@ -315,7 +315,7 @@ with:
 | 13      | [Accessibility](docs/13-accessibility.md)                     | done    |
 ```
 
-Nothing moves: chapters 14, 15 and 16 stay where they are, still planned.
+Nothing moves: chapters 15, 16 and 17 stay where they are, still planned.
 
 In `docs/README.md`, replace:
 
@@ -332,13 +332,13 @@ with:
 And update the sentence about which chapters exist. In `docs/README.md`, replace:
 
 ```
-Chapters 13–16 are not written yet. Each one will land here as a commit.
+Chapters 14–16 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
 ```
-Chapters 14–16 are not written yet. Each one will land here as a commit.
+Chapters 15–17 are not written yet. Each one will land here as a commit.
 ```
 
 Then run Prettier so the table alignment stays consistent:

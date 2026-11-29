@@ -56,7 +56,7 @@ clicking. A `GET` is what the browser sends when you open a page; a `POST` is wh
 you press a button. Only the `POST` — which only a person pressing a button does — confirms.
 
 **We still have no mail provider**, so "sending an email" means writing the email into a table. That
-is not a toy: it is the **outbox** pattern, and it is what chapter 16 uses when a real provider is
+is not a toy: it is the **outbox** pattern, and it is what chapter 17 uses when a real provider is
 wired up.
 
 ## 2. The migration
@@ -72,7 +72,7 @@ Create `migrations/0003_email_outbox.sql`:
 -- 1. the email is on the record, so the tutorial can read the confirmation
 --    link out of the database and click it;
 -- 2. the sending of the email is a separate step from the writing of it,
---    which is the shape chapter 16 uses when a real provider is wired up.
+--    which is the shape chapter 17 uses when a real provider is wired up.
 --
 -- A new migration, not an edit to an old one: migrations are a history.
 CREATE TABLE email_outbox (
@@ -214,7 +214,7 @@ Create `src/lib/server/mail.ts`:
  * Sending email.
  *
  * There is no mail provider yet, so "sending" means writing the email into
- * the `email_outbox` table. Chapter 16 replaces the body of `sendMail()` with
+ * the `email_outbox` table. Chapter 17 replaces the body of `sendMail()` with
  * a call to a real provider and nothing else has to change.
  *
  * The split matters: everything that *decides* to send an email only calls
@@ -246,7 +246,7 @@ export async function sendMail(mail: Mail): Promise<void> {
 }
 ```
 
-That is the whole module. Everything that sends email goes through it, so chapter 16 has exactly
+That is the whole module. Everything that sends email goes through it, so chapter 17 has exactly
 one function to replace.
 
 One thing to be clear about: the outbox row keeps the **whole body**, so it keeps the token in

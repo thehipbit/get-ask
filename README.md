@@ -32,9 +32,10 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 11      | [Up to Date page](docs/11-up-to-date-page.md)                     | done    |
 | 12      | [Smaller downloads](docs/12-smaller-downloads.md)                 | done    |
 | 13      | [Accessibility](docs/13-accessibility.md)                         | done    |
-| 14      | Testing                                                           | planned |
-| 15      | CI and hooks                                                      | planned |
-| 16      | Deploy                                                            | planned |
+| 14      | [Testing](docs/14-testing.md)                                     | done    |
+| 15      | End-to-end tests                                                  | planned |
+| 16      | CI and hooks                                                      | planned |
+| 17      | Deploy                                                            | planned |
 
 ## Requirements
 
