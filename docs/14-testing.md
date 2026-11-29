@@ -36,9 +36,10 @@ export function db(): D1Database {
 }
 ```
 
-The production code is right. The Cloudflare binding is a detail, the module is the seam.
+A mock database is needed for testing: the real `env.DB` binding is the Worker's D1 binding, tied to the
+live Cloudflare environment, so it can't be swapped out during a test.
 
-The problem is that the seam is not mockable in place. The `cloudflare:workers` module is provided by the
+The problem is that the database itself is not mockable in place. The `cloudflare:workers` module is provided by the
 Cloudflare adapter as a virtual module, and Vitest cannot intercept a virtual module, so this fails:
 
 ```ts
@@ -46,7 +47,7 @@ vi.mock('cloudflare:workers', () => ({ env: { DB: fakeDatabase } }));
 // Error: Cannot access cloudflare:workers in a prerenderable route
 ```
 
-The fix is to mock the module we own — the one that returns the database:
+The fix is to mock the module we own — the one that *returns the database*:
 
 ```ts
 // src/lib/server/waitlist.spec.ts
@@ -63,7 +64,7 @@ vi.mock('#lib/server/db.js', async () => {
 beforeEach(() => resetTestDatabase());
 ```
 
-Production code does not change. The seam is ours, we just had to find the seam on the way there.
+Production code does not change. We just need to mock the module that returns the database instead of trying to mock the virtual module provided by the Cloudflare adapter.
 
 ## 3. A fake database
 
