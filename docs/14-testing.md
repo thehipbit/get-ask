@@ -47,7 +47,7 @@ vi.mock('cloudflare:workers', () => ({ env: { DB: fakeDatabase } }));
 // Error: Cannot access cloudflare:workers in a prerenderable route
 ```
 
-The fix is to mock the module we own — the one that *returns the database*:
+The fix is to mock the module we own — the one that _returns the database_:
 
 ```ts
 // src/lib/server/waitlist.spec.ts

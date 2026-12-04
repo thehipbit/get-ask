@@ -46,6 +46,16 @@ export default defineConfig(
 		}
 	},
 	{
+		// The end-to-end tests. A Playwright fixture takes the fixtures it
+		// depends on as an object destructuring pattern, and `{}` is how it
+		// says "none of them" — which is what the fixture that clears the
+		// database before each test needs.
+		files: ['e2e/**'],
+		rules: {
+			'no-empty-pattern': 'off'
+		}
+	},
+	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}

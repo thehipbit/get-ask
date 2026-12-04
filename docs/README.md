@@ -21,12 +21,12 @@ SvelteKit app plus the understanding of how every piece works.
 | 11  | [Up to Date page](11-up-to-date-page.md)                     | Latest announcement, waitlist form, blog teasers                                   |
 | 12  | [Smaller downloads](12-smaller-downloads.md)                 | One chunk per post, and no downloading on hover                                    |
 | 13  | [Accessibility](13-accessibility.md)                         | WCAG 2.2 AA hardening and automated checks                                         |
-| 14  | [Testing](14-testing.md)                                     | Unit, component and end-to-end test suites                                         |
-| 15  | End-to-end tests                                             | End-to-end test suites with Playwright                                             |
+| 14  | [Testing](14-testing.md)                                     | Unit and component test suites                                                     |
+| 15  | [End-to-end tests](15-end-to-end-tests.md)                   | End-to-end test suites with Playwright                                             |
 | 16  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
 | 17  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapters 15–17 are not written yet. Each one will land here as a commit.
+Chapters 16–17 are not written yet. Each one will land here as a commit.
 
 ## The stack
 

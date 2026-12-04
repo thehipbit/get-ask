@@ -33,7 +33,7 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 12      | [Smaller downloads](docs/12-smaller-downloads.md)                 | done    |
 | 13      | [Accessibility](docs/13-accessibility.md)                         | done    |
 | 14      | [Testing](docs/14-testing.md)                                     | done    |
-| 15      | End-to-end tests                                                  | planned |
+| 15      | [End-to-end tests](docs/15-end-to-end-tests.md)                   | done    |
 | 16      | CI and hooks                                                      | planned |
 | 17      | Deploy                                                            | planned |
 
@@ -53,16 +53,18 @@ Then open <http://localhost:5173>.
 
 ## Scripts
 
-| Script            | What it does                                                     |
-| ----------------- | ---------------------------------------------------------------- |
-| `npm run dev`     | Start the dev server                                             |
-| `npm run build`   | Regenerate Cloudflare types and build for production             |
-| `npm run preview` | Run the production build locally through `wrangler`              |
-| `npm run check`   | Regenerate Cloudflare types and type-check Svelte and TypeScript |
-| `npm run lint`    | Check formatting and lint rules                                  |
-| `npm run format`  | Format the codebase with Prettier                                |
-| `npm test`        | Run the test suites once                                         |
-| `npm run gen`     | Regenerate Cloudflare types from `wrangler.jsonc`                |
+| Script                | What it does                                                     |
+| --------------------- | ---------------------------------------------------------------- |
+| `npm run dev`         | Start the dev server                                             |
+| `npm run build`       | Regenerate Cloudflare types and build for production             |
+| `npm run preview`     | Run the production build locally through `wrangler`              |
+| `npm run check`       | Regenerate Cloudflare types and type-check Svelte and TypeScript |
+| `npm run lint`        | Check formatting and lint rules                                  |
+| `npm run format`      | Format the codebase with Prettier                                |
+| `npm test`            | Run the test suites once                                         |
+| `npm run test:e2e`    | Run the end-to-end tests once                                    |
+| `npm run test:e2e:ui` | Run the end-to-end tests in the Playwright UI                    |
+| `npm run gen`         | Regenerate Cloudflare types from `wrangler.jsonc`                |
 
 ## Layout
 
