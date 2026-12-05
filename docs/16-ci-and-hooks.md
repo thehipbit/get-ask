@@ -59,9 +59,9 @@ cheaper thing than a broken commit on a pull request.
 
 ## 2. Husky
 
-Git has had hooks for twenty years. You can put a script in `.git/hooks/pre-commit`, and Git
-runs it before every commit. It works, and almost nobody uses it, because `.git/` is not in the
-repository: the next person to clone the project has no hooks at all.
+Git has had hooks for nearly twenty years. You can put a script in `.git/hooks/pre-commit`, and
+Git runs it before every commit. It works, and almost nobody uses it, because `.git/` is not in
+the repository: the next person to clone the project has no hooks at all.
 
 **Husky** makes the hooks part of the project. It keeps the hook scripts in a folder that _is_
 in the repository, and points Git at that folder.
@@ -187,9 +187,10 @@ disagreement between them: format first, then lint what was formatted.
 
 ### The lockfile
 
-The `*.json` pattern matches `package-lock.json`, and Prettier would happily reformat it — which
-is why `.prettierignore` lists it. Prettier honours that file even for a file it is handed by
-name, so the lockfile is left alone.
+The `*.json` pattern matches `package-lock.json`, and Prettier would happily reformat it — and a
+lockfile that changes shape on every commit is a lockfile nobody can read a diff of. That is why
+`.prettierignore` lists it, and why Prettier honours that file even for a file it is handed by
+name: the lockfile is left alone.
 
 ### What it does to your working copy
 
@@ -280,6 +281,28 @@ check you can skip and a check you cannot.
 A git hook only ever runs on the machine that has it. GitHub Actions runs on GitHub's servers:
 every push and every pull request starts a job on a fresh Linux machine, installs the
 dependencies, and runs what you tell it to.
+
+### The project has to be on GitHub
+
+Everything up to now has been local. Chapter 00 ran `git init`, which made a repository with
+history and no remote — nothing has ever left this machine. A workflow only runs on a project
+that is on GitHub, so the project has to go there.
+
+Create an empty repository on GitHub: a repository with no README, no `.gitignore` and no
+licence, so that the first push has nothing to reconcile. Then point the local project at it:
+
+```sh
+git remote add origin https://github.com/<your-name>/get-ask.git
+```
+
+`git remote add` writes the address into `.git/config` — the local half of the project, and the
+half that is not in the repository. Nothing is pushed yet: the push comes at the end of the
+chapter, with the chapter's own commit on it.
+
+> The URL is yours to fill in. GitHub shows it on the new repository's page, and the push
+> command is on the same page under **Push an existing repository**.
+
+### The workflow
 
 The configuration is a YAML file in `.github/workflows/`. Create `.github/workflows/ci.yml`:
 
@@ -544,12 +567,16 @@ A message that does not follow the rules is refused:
 fixed stuff
 ✖   subject may not be empty [subject-empty]
 ✖   type may not be empty [type-empty]
+
+✖   found 2 problems, 0 warnings
 ```
 
-`$1` is the file git wrote the message into — the hook is given the path, not the text — and
-`--edit` tells commitlint to read that file. `--no` stops npx from installing anything: if
-commitlint is missing, the commit should fail loudly rather than quietly download a different
-version of it.
+`$1` is the path to the file git wrote the message into — the hook is handed a path, not the
+text of the message, which is why `--edit` is needed at all.
+
+And `--no` matters for a reason that is easy to miss. Without it, npx would install commitlint
+on the spot if it were missing, and the commit would be checked against whatever version npx
+found that day. A missing dependency should fail loudly, not be papered over.
 
 The rules themselves are the conventional ones: a type from a fixed list, a colon, a subject
 that is not empty, a subject with no full stop at the end, and a subject that fits on one line.
@@ -674,26 +701,26 @@ rm src/lib/probe.ts
 still staged. `git rm --cached` takes it out of the index again, and `rm` deletes it from disk.
 Nothing is left over.
 
-Finally — and this is the part nothing above can prove — push a branch and open a pull request.
-That is the only way to see the workflow run:
-
-```sh
-git switch -c ci/try-it
-git push --set-upstream origin ci/try-it
-```
-
-The checks appear on the pull request. A green one is the first proof that CI works; everything
-before this was a proof that the commands work on your machine, which is a different thing and a
-weaker one.
-
-> `git switch` and `git checkout` do the same thing here. `switch` is the newer name and it is
-> the one the rest of this tutorial uses.
-
 ## 10. Commit
 
 ```sh
 git add -A
 git commit -m "feat: add the CI workflow and the commit hook"
 ```
+
+Then push it and open a pull request — which is the part nothing before this could prove:
+
+```sh
+git switch -c ci/try-it
+git push --set-upstream origin ci/try-it
+```
+
+GitHub prints the address of the new branch when the push is done, and the page it opens has a
+**Compare & pull request** button. Press it, and the checks start.
+
+> `git switch -c` creates a branch and switches to it — the newer spelling of `git checkout -b`.
+
+A green run is the first proof that CI works. Everything before this was a proof that the
+commands work on your machine, which is a different thing and a weaker one.
 
 That is the end of chapter 16. Next: [Chapter 17 — Deploy](17-deploy.md).
