@@ -14,7 +14,7 @@
 		"dev": "vite dev",
 		"build": "wrangler types && vite build",
 		"preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
-		"prepare": "wrangler types && svelte-kit sync",
+		"prepare": "wrangler types && svelte-kit sync && husky",
 		"check": "wrangler types && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check . && eslint . && markdownlint \"**/*.md\"",
@@ -33,6 +33,8 @@
 		"db:query": "wrangler d1 execute get-ask --local --command"
 	},
 	"devDependencies": {
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-cloudflare": "^8.0.0",
@@ -47,6 +49,8 @@
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.19.0",
 		"globals": "^17.6.0",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.6.3",
 		"markdownlint-cli": "^0.50.1",
 		"mdsvex": "^0.12.7",
 		"playwright": "^1.60.0",

@@ -19,7 +19,9 @@
 		"vite.config.ts",
 		"playwright.config.ts",
 		"prettier.config.js",
-		"eslint.config.js"
+		"eslint.config.js",
+		"lint-staged.config.js",
+		"commitlint.config.js"
 	],
 	"exclude": ["node_modules", ".svelte-kit", "build"]
 }

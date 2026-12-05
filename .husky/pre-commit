@@ -1,0 +1,8 @@
+# The files you are about to commit, and only those.
+#
+# lint-staged runs the tasks in `lint-staged.config.js` against the staged
+# files: Prettier formats them, ESLint fixes them, markdownlint checks them.
+#
+# It is fast because it only looks at what changed. The full test suite runs in
+# CI, where nobody has to wait for it.
+npx lint-staged

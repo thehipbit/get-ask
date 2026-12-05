@@ -24,10 +24,10 @@ SvelteKit app plus the understanding of how every piece works.
 | 13  | [Accessibility](13-accessibility.md)                         | WCAG 2.2 AA hardening and automated checks                                         |
 | 14  | [Testing](14-testing.md)                                     | Unit and component test suites                                                     |
 | 15  | [End-to-end tests](15-end-to-end-tests.md)                   | End-to-end test suites with Playwright                                             |
-| 16  | CI and hooks                                                 | GitHub Actions, husky, lint-staged                                                 |
+| 16  | [CI and hooks](16-ci-and-hooks.md)                           | GitHub Actions, husky, lint-staged                                                 |
 | 17  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapters 16–17 are not written yet. Each one will land here as a commit.
+Chapter 17 is not written yet. It will land here as a commit.
 
 ## The stack
 
@@ -36,6 +36,7 @@ Chapters 16–17 are not written yet. Each one will land here as a commit.
 - **mdsvex** + a zod-validated content layer for the blog
 - **Cloudflare Workers** (via `@sveltejs/adapter-cloudflare`) with **D1** for the waitlist
 - **Vitest** (unit + component), **Playwright** (end-to-end), ESLint, Prettier
+- **GitHub Actions** for the pipeline, **husky** and **lint-staged** for the commit hook
 
 ## Conventions used in these chapters
 

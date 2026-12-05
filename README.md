@@ -34,7 +34,7 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 | 13      | [Accessibility](docs/13-accessibility.md)                         | done    |
 | 14      | [Testing](docs/14-testing.md)                                     | done    |
 | 15      | [End-to-end tests](docs/15-end-to-end-tests.md)                   | done    |
-| 16      | CI and hooks                                                      | planned |
+| 16      | [CI and hooks](docs/16-ci-and-hooks.md)                           | done    |
 | 17      | Deploy                                                            | planned |
 
 ## Requirements
@@ -67,6 +67,16 @@ Then open <http://localhost:5173>.
 | `npm run test:e2e:ui` | Run the end-to-end tests in the Playwright UI                    |
 | `npm run gen`         | Regenerate Cloudflare types from `wrangler.jsonc`                |
 
+## Continuous integration
+
+Every push and every pull request runs the same checks a developer runs by hand: type checking,
+linting, the unit and component tests, a production build and the end-to-end tests. The
+workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+Before a commit, a [husky](https://typicode.github.io/husky/) hook runs
+[lint-staged](https://github.com/lint-staged/lint-staged) over the files you staged, so
+formatting and linting are fixed before the commit is made.
+
 ## Layout
 
 ```text
@@ -76,6 +86,8 @@ src/
 └─ app.html         the HTML shell
 static/             files served as-is
 docs/               the tutorial
+.github/workflows/  the CI workflow
+.husky/             the git hooks that run before a commit
 wrangler.jsonc      Cloudflare Workers configuration
 ```
 

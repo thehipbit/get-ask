@@ -1,0 +1,8 @@
+# The message you are about to write, checked against the conventional
+# commit rules in `commitlint.config.js`.
+#
+# `$1` is the file git wrote the message into, and `--edit` tells commitlint to
+# read that file. `--no` stops npx from installing anything: if commitlint is
+# missing, the commit should fail loudly rather than quietly download a
+# different version of it.
+npx --no -- commitlint --edit "$1"

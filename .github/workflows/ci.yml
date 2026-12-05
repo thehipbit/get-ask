@@ -1,0 +1,107 @@
+# The checks every chapter ends with, run by somebody else.
+#
+# The workflow answers one question: would this commit have passed the
+# checkpoint in the chapter it belongs to? Check, lint, test, build, e2e.
+#
+# It is deliberately the same five commands a reader runs by hand. A check that
+# is not the one you run locally is a check you cannot reproduce.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow reads the repository and nothing else.
+permissions:
+  contents: read
+
+# One run per branch. A new push makes the run before it pointless, so it is
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Check, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Husky installs git hooks. A CI machine has no use for them, and
+      # `npm ci` runs the `prepare` script that does it.
+      HUSKY: 0
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          # The version the project pins in `.nvmrc`. One source of truth.
+          node-version-file: '.nvmrc'
+          # The npm cache, keyed on the lockfile.
+          cache: 'npm'
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      # The component tests run in a real browser, through Vitest's browser
+      # mode. `--with-deps` installs the system libraries a headless browser
+      # needs on a bare Linux image.
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # The sizes chapter 12 measured by hand, measured on every push. It
+      # reports; it does not fail.
+      - name: Measure the routes
+        run: node scripts/bundle-size.mjs
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The end-to-end tests need a browser, a database and a build. They are
+    # worth their minutes only if the cheap checks passed first.
+    needs: verify
+    env:
+      HUSKY: 0
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the end-to-end tests
+        run: npm run test:e2e
+
+      # The report of a failed run: what the browser did, step by step.
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
