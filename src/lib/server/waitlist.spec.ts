@@ -8,6 +8,16 @@ vi.mock('#lib/server/db.js', async () => {
 	return { db: () => testDatabase() };
 });
 
+/**
+ * The environment the waitlist reads.
+ *
+ * The salt is the only thing it needs. There is no email provider here, so
+ * the email stays on the outbox — which is what the outbox is for.
+ */
+vi.mock('#lib/server/env.js', () => ({
+	workerEnv: () => ({ IP_SALT: 'test-salt' })
+}));
+
 beforeEach(() => resetTestDatabase());
 
 describe('the waitlist', () => {

@@ -25,9 +25,9 @@ SvelteKit app plus the understanding of how every piece works.
 | 14  | [Testing](14-testing.md)                                     | Unit and component test suites                                                     |
 | 15  | [End-to-end tests](15-end-to-end-tests.md)                   | End-to-end test suites with Playwright                                             |
 | 16  | [CI and hooks](16-ci-and-hooks.md)                           | GitHub Actions, husky, lint-staged                                                 |
-| 17  | Deploy                                                       | Ship it to Cloudflare Workers                                                      |
+| 17  | [Deploy](17-deploy.md)                                       | Ship it to Cloudflare Workers                                                      |
 
-Chapter 17 is not written yet. It will land here as a commit.
+Every chapter is written. The tutorial ends here.
 
 ## The stack
 
@@ -35,6 +35,7 @@ Chapter 17 is not written yet. It will land here as a commit.
 - **Tailwind CSS v4** with **shadcn-svelte** components
 - **mdsvex** + a zod-validated content layer for the blog
 - **Cloudflare Workers** (via `@sveltejs/adapter-cloudflare`) with **D1** for the waitlist
+  and a **secret** for the salt
 - **Vitest** (unit + component), **Playwright** (end-to-end), ESLint, Prettier
 - **GitHub Actions** for the pipeline, **husky** and **lint-staged** for the commit hook
 

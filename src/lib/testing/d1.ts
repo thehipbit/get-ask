@@ -12,7 +12,7 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
  */
 export type TestStatement = {
 	bind: (...args: SQLInputValue[]) => TestStatement;
-	run: () => Promise<{ success: true; meta: { changes: number } }>;
+	run: () => Promise<{ success: true; meta: { changes: number; last_row_id: number } }>;
 	first: <T = Record<string, unknown>>() => Promise<T | null>;
 	all: <T = Record<string, unknown>>() => Promise<{ results: T[] }>;
 };
@@ -51,9 +51,18 @@ export function createTestDatabase(): TestDatabase {
 			const statement = sqlite.prepare(sql);
 			let bound: SQLInputValue[] = [];
 
-			const run = async (): Promise<{ success: true; meta: { changes: number } }> => {
+			const run = async (): Promise<{
+				success: true;
+				meta: { changes: number; last_row_id: number };
+			}> => {
 				const result = statement.run(...bound);
-				return { success: true, meta: { changes: Number(result.changes) } };
+				return {
+					success: true,
+					meta: {
+						changes: Number(result.changes),
+						last_row_id: Number(result.lastInsertRowid)
+					}
+				};
 			};
 			const first = async <T = Record<string, unknown>>() => {
 				const row = statement.get(...bound) as T | undefined;

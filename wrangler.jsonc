@@ -10,6 +10,20 @@
 	},
 	"workers_dev": true,
 	"preview_urls": true,
+	// The address the confirmation emails come from. It has to be an address
+	// on a domain Cloudflare can send from — see chapter 17.
+	"vars": {
+		"EMAIL_FROM": "waitlist@example.com"
+	},
+	// The mail provider. There is no API key to keep: Cloudflare sends the
+	// email, and there is no HTTP call to make.
+	"send_email": [{ "name": "EMAIL" }],
+	// The salt for hashing IP addresses. Its value is a secret and lives in
+	// Cloudflare, not in this file, and the deploy refuses to go out without
+	// it.
+	"secrets": {
+		"required": ["IP_SALT"]
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",

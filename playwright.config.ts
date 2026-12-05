@@ -52,13 +52,17 @@ export default defineConfig({
 	 *
 	 * The port and the state directory come from `e2e/paths.ts`, the same
 	 * place the tests read the database from.
+	 *
+	 * The `--env-file` is `.env.test`: the salt the Worker reads is a secret,
+	 * and the suite needs one. The value in that file is not a secret — the
+	 * database it protects is a file the suite throws away.
 	 */
 	webServer: {
 		command: [
 			'npm run build',
 			`npm exec -- wrangler d1 migrations apply ${DATABASE} --local --persist-to ${PERSIST}`,
 			`npm exec -- wrangler d1 execute ${DATABASE} --local --persist-to ${PERSIST} --file=scripts/seed.sql`,
-			`npm exec -- wrangler dev .svelte-kit/cloudflare/_worker.js --port ${PORT} --persist-to ${PERSIST}`
+			`npm exec -- wrangler dev .svelte-kit/cloudflare/_worker.js --port ${PORT} --persist-to ${PERSIST} --env-file .env.test`
 		].join(' && '),
 		url: BASE_URL,
 		/*

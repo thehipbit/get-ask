@@ -24,8 +24,12 @@ export const site = {
 	 * Every canonical URL, the sitemap and the feed are built from this, so it
 	 * has to be the real address — with the scheme, and without a trailing
 	 * slash on a path.
+	 *
+	 * Chapter 17 puts the site on Cloudflare Workers, and the address is the
+	 * one the deploy prints. The address here is a placeholder: the address
+	 * belongs to the account that deployed it.
 	 */
-	url: 'https://get-ask.pages.dev',
+	url: 'https://get-ask.example.workers.dev',
 
 	/** The language of the site, in the format Open Graph expects. */
 	locale: 'en_GB'

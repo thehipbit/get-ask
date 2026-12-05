@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import { db } from '#lib/server/db.js';
+import { workerEnv } from '#lib/server/env.js';
 import { sendMail } from '#lib/server/mail.js';
 import { createToken, hashToken } from '#lib/server/tokens.js';
 
@@ -23,13 +24,25 @@ export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email
  * The salt for hashing IP addresses.
  *
  * A hash of an IP address is only useful if nobody can turn it back into the
- * address, so the hash is salted. This salt is hard-coded, which is fine for a
- * local database and not fine in production — chapter 16 puts a real secret in
- * the environment. A hard-coded salt is not much of a secret at all: it is in
- * this file, so anyone can take a list of IP addresses and hash them until one
- * matches. That is why production needs a real secret.
+ * address, so the hash is salted. The salt is a secret: its value lives in
+ * Cloudflare, not in this repository, and the deploy refuses to go out
+ * without it.
+ *
+ * A hard-coded salt is not much of a secret at all: it is in this file, so
+ * anyone can take a list of IP addresses and hash them until one matches.
+ * That is why production needs a real secret.
  */
-const SALT = 'get-ask-local-salt';
+function salt(): string {
+	const value = workerEnv().IP_SALT;
+
+	if (!value) {
+		throw new Error(
+			'IP_SALT is not set. Put it in .dev.vars for development, or run `wrangler secret put IP_SALT` for the Worker.'
+		);
+	}
+
+	return value;
+}
 
 /** The page the form is on. The rate limit counts per route. */
 const ROUTE = '/up-to-date';
@@ -91,7 +104,7 @@ export type SignUpInput = {
  * rate limit needs.
  */
 export async function hashAddress(clientAddress: string): Promise<string> {
-	const bytes = new TextEncoder().encode(`${SALT}:${clientAddress}`);
+	const bytes = new TextEncoder().encode(`${salt()}:${clientAddress}`);
 	const digest = await crypto.subtle.digest('SHA-256', bytes);
 
 	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');

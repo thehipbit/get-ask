@@ -14,6 +14,7 @@
 		"dev": "vite dev",
 		"build": "wrangler types && vite build",
 		"preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
+		"deploy": "npm run build && wrangler deploy",
 		"prepare": "wrangler types && svelte-kit sync && husky",
 		"check": "wrangler types && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -29,7 +30,9 @@
 		"test:all": "npm test && npm run test:e2e",
 		"gen": "wrangler types",
 		"db:migrate": "wrangler d1 migrations apply get-ask --local",
+		"db:migrate:remote": "wrangler d1 migrations apply get-ask --remote",
 		"db:seed": "wrangler d1 execute get-ask --local --file=scripts/seed.sql",
+		"db:seed:remote": "wrangler d1 execute get-ask --remote --file=scripts/seed.sql",
 		"db:query": "wrangler d1 execute get-ask --local --command"
 	},
 	"devDependencies": {

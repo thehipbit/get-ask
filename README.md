@@ -16,26 +16,26 @@ Signups and announcements live in **Cloudflare D1**. The app is built with **Sve
 
 ## Status
 
-| Chapter | Topic                                                             | State   |
-| ------- | ----------------------------------------------------------------- | ------- |
-| 00      | [Tooling and project setup](docs/00-tooling-and-project-setup.md) | done    |
-| 01      | [Project tour](docs/01-project-tour.md)                           | done    |
-| 02      | [Design system](docs/02-design-system.md)                         | done    |
-| 03      | [Homepage](docs/03-homepage.md)                                   | done    |
-| 04      | [Blog](docs/04-blog.md)                                           | done    |
-| 05      | [Blog polish](docs/05-blog-polish.md)                             | done    |
-| 06      | [SEO and extras](docs/06-seo-and-extras.md)                       | done    |
-| 07      | [Cloudflare and D1](docs/07-cloudflare-and-d1.md)                 | done    |
-| 08      | [Database schema](docs/08-database-schema.md)                     | done    |
-| 09      | [Waitlist form](docs/09-waitlist-form.md)                         | done    |
-| 10      | [Double opt-in](docs/10-double-opt-in.md)                         | done    |
-| 11      | [Up to Date page](docs/11-up-to-date-page.md)                     | done    |
-| 12      | [Smaller downloads](docs/12-smaller-downloads.md)                 | done    |
-| 13      | [Accessibility](docs/13-accessibility.md)                         | done    |
-| 14      | [Testing](docs/14-testing.md)                                     | done    |
-| 15      | [End-to-end tests](docs/15-end-to-end-tests.md)                   | done    |
-| 16      | [CI and hooks](docs/16-ci-and-hooks.md)                           | done    |
-| 17      | Deploy                                                            | planned |
+| Chapter | Topic                                                             | State |
+| ------- | ----------------------------------------------------------------- | ----- |
+| 00      | [Tooling and project setup](docs/00-tooling-and-project-setup.md) | done  |
+| 01      | [Project tour](docs/01-project-tour.md)                           | done  |
+| 02      | [Design system](docs/02-design-system.md)                         | done  |
+| 03      | [Homepage](docs/03-homepage.md)                                   | done  |
+| 04      | [Blog](docs/04-blog.md)                                           | done  |
+| 05      | [Blog polish](docs/05-blog-polish.md)                             | done  |
+| 06      | [SEO and extras](docs/06-seo-and-extras.md)                       | done  |
+| 07      | [Cloudflare and D1](docs/07-cloudflare-and-d1.md)                 | done  |
+| 08      | [Database schema](docs/08-database-schema.md)                     | done  |
+| 09      | [Waitlist form](docs/09-waitlist-form.md)                         | done  |
+| 10      | [Double opt-in](docs/10-double-opt-in.md)                         | done  |
+| 11      | [Up to Date page](docs/11-up-to-date-page.md)                     | done  |
+| 12      | [Smaller downloads](docs/12-smaller-downloads.md)                 | done  |
+| 13      | [Accessibility](docs/13-accessibility.md)                         | done  |
+| 14      | [Testing](docs/14-testing.md)                                     | done  |
+| 15      | [End-to-end tests](docs/15-end-to-end-tests.md)                   | done  |
+| 16      | [CI and hooks](docs/16-ci-and-hooks.md)                           | done  |
+| 17      | [Deploy](docs/17-deploy.md)                                       | done  |
 
 ## Requirements
 
@@ -53,19 +53,21 @@ Then open <http://localhost:5173>.
 
 ## Scripts
 
-| Script                | What it does                                                     |
-| --------------------- | ---------------------------------------------------------------- |
-| `npm run dev`         | Start the dev server                                             |
-| `npm run build`       | Regenerate Cloudflare types and build for production             |
-| `npm run preview`     | Run the production build locally through `wrangler`              |
-| `npm run check`       | Regenerate Cloudflare types and type-check Svelte and TypeScript |
-| `npm run lint`        | Check formatting, lint rules and the Markdown                    |
-| `npm run lint:md`     | Check the Markdown on its own with markdownlint                  |
-| `npm run format`      | Format the codebase with Prettier                                |
-| `npm test`            | Run the test suites once                                         |
-| `npm run test:e2e`    | Run the end-to-end tests once                                    |
-| `npm run test:e2e:ui` | Run the end-to-end tests in the Playwright UI                    |
-| `npm run gen`         | Regenerate Cloudflare types from `wrangler.jsonc`                |
+| Script                      | What it does                                                     |
+| --------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`               | Start the dev server                                             |
+| `npm run build`             | Regenerate Cloudflare types and build for production             |
+| `npm run preview`           | Run the production build locally through `wrangler`              |
+| `npm run check`             | Regenerate Cloudflare types and type-check Svelte and TypeScript |
+| `npm run lint`              | Check formatting, lint rules and the Markdown                    |
+| `npm run lint:md`           | Check the Markdown on its own with markdownlint                  |
+| `npm run format`            | Format the codebase with Prettier                                |
+| `npm test`                  | Run the test suites once                                         |
+| `npm run test:e2e`          | Run the end-to-end tests once                                    |
+| `npm run test:e2e:ui`       | Run the end-to-end tests in the Playwright UI                    |
+| `npm run deploy`            | Build the site and ship it to Cloudflare Workers                 |
+| `npm run db:migrate:remote` | Apply the migrations to the database in Cloudflare               |
+| `npm run gen`               | Regenerate Cloudflare types from `wrangler.jsonc`                |
 
 ## Continuous integration
 
