@@ -58,7 +58,7 @@ downloaded once per machine and not once per clone.
 
 ### The paths
 
-The configuration reads three values out of one small file, so the server and
+The configuration reads a few values out of one small file, so the server and
 the tests cannot drift apart. Create `e2e/paths.ts`:
 
 ```ts
@@ -83,6 +83,16 @@ the tests cannot drift apart. Create `e2e/paths.ts`:
 export const PORT = Number(process.env.E2E_PORT ?? 4174);
 
 /**
+ * The address the tests talk to.
+ *
+ * The server sees every request as coming from this address, and it compares
+ * the `origin` header of a form post against it — so a post without the
+ * right origin is a cross-site post, and it is refused. The confirmation
+ * link in the email is built from the same origin.
+ */
+export const BASE_URL = `http://localhost:${PORT}`;
+
+/**
  * The local state directory the test server uses.
  *
  * Wrangler keeps the local database under `.wrangler/state`. A second
@@ -101,7 +111,7 @@ Create `playwright.config.ts`:
 
 ```ts
 import { defineConfig, devices } from '@playwright/test';
-import { DATABASE, PERSIST, PORT } from './e2e/paths.js';
+import { BASE_URL, DATABASE, PERSIST, PORT } from './e2e/paths.js';
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -128,7 +138,7 @@ export default defineConfig({
 		: [['list'], ['html', { open: 'never' }]],
 
 	use: {
-		baseURL: `http://localhost:${PORT}`,
+		baseURL: BASE_URL,
 		/*
 		 * Record every test, and keep the recording only when the test fails.
 		 * `on-first-retry` recorded nothing on a local run, because a local
@@ -162,7 +172,7 @@ export default defineConfig({
 			`npm exec -- wrangler d1 execute ${DATABASE} --local --persist-to ${PERSIST} --file=scripts/seed.sql`,
 			`npm exec -- wrangler dev .svelte-kit/cloudflare/_worker.js --port ${PORT} --persist-to ${PERSIST}`
 		].join(' && '),
-		url: `http://localhost:${PORT}`,
+		url: BASE_URL,
 		/*
 		 * Show what the four commands print. Playwright ignores a server's
 		 * stdout by default, so a build that failed looked like a server that
@@ -188,36 +198,6 @@ export default defineConfig({
 });
 ```
 
-ts
-import { test, expect } from '@playwright/test';
-
-test('signs somebody up and tells them to check their email', async ({ page }) => {
-await page.goto('/up-to-date');
-
-    await page.getByLabel('Email address').fill('reader@example.com');
-    await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Join the waitlist' }).click();
-
-    await expect(page.getByRole('status')).toContainText('check your email');
-
-});
-
-```
-
-Two things to notice in the locators.
-
-**They are written the way a visitor would say it.** `getByRole('button', { name: 'Join the
-waitlist' })` finds the button by the text on it, and `getByLabel('Email address')` finds the
-field by its label. A test written like that survives a redesign, because a redesign changes the
-classes but not the words. A test written as `page.click('.btn-primary')` breaks on the first
-change to the markup and tells nobody why.
-
-**They use the roles the app already gave things.** `getByRole('status')` is the polite success
-message — the one with `role="status"`, which a screen reader announces without interrupting.
-`getByRole('alert')` is the assertive one, used for the errors. The tests therefore check the
-accessibility of the app as a side effect of checking the behaviour: a message that stops being a
-status breaks the test that reads it.
-
 Six things in there are worth reading twice.
 
 - **`testDir: 'e2e'`** — the tests live in their own folder, outside `src`. Vitest only looks in
@@ -240,7 +220,33 @@ Six things in there are worth reading twice.
 
 A test is a promise. Playwright gives the test a `page` — a browser tab — and the test drives it:
 
+```ts
+import { test, expect } from '@playwright/test';
+
+test('signs somebody up and tells them to check their email', async ({ page }) => {
+	await page.goto('/up-to-date');
+
+	await page.getByLabel('Email address').fill('reader@example.com');
+	await page.getByRole('checkbox').check();
+	await page.getByRole('button', { name: 'Join the waitlist' }).click();
+
+	await expect(page.getByRole('status')).toContainText('check your email');
+});
 ```
+
+Two things to notice in the locators.
+
+**They are written the way a visitor would say it.** `getByRole('button', { name: 'Join the
+waitlist' })` finds the button by the text on it, and `getByLabel('Email address')` finds the
+field by its label. A test written like that survives a redesign, because a redesign changes the
+classes but not the words. A test written as `page.click('.btn-primary')` breaks on the first
+change to the markup and tells nobody why.
+
+**They use the roles the app already gave things.** `getByRole('status')` is the polite success
+message — the one with `role="status"`, which a screen reader announces without interrupting.
+`getByRole('alert')` is the assertive one, used for the errors. The tests therefore check the
+accessibility of the app as a side effect of checking the behaviour: a message that stops being a
+status breaks the test that reads it.
 
 ## 3. The server under test
 
@@ -605,6 +611,7 @@ Create `e2e/waitlist.spec.ts`:
 ```ts
 import { test, expect } from './fixtures.js';
 import { countRows, query } from './database.js';
+import { BASE_URL } from './paths.js';
 import { signUp } from './waitlist.js';
 
 /**
@@ -713,10 +720,13 @@ test('a bot that posts the form directly is swallowed', async ({ request }) => {
 	/*
 	 * A bot does not drive a browser: it posts the form. The `accept` header
 	 * is what a browser sends, and it is what makes the server answer with a
-	 * page instead of a JSON document.
+	 * page instead of a JSON document. The `origin` header is what a browser
+	 * sends too: without it the server takes the post for a cross-site one
+	 * and refuses it, which is the right answer for a request that really
+	 * did come from somewhere else.
 	 */
 	const response = await request.post('/up-to-date', {
-		headers: { accept: 'text/html' },
+		headers: { accept: 'text/html', origin: BASE_URL },
 		form: { email: 'bot@example.com', consent: 'yes', botdetect: 'i am a bot' }
 	});
 
@@ -736,7 +746,7 @@ test('the server refuses a signup without the agreement', async ({ request }) =>
 	 * client that skips the browser's checks. A bot is such a client.
 	 */
 	const response = await request.post('/up-to-date', {
-		headers: { accept: 'text/html' },
+		headers: { accept: 'text/html', origin: BASE_URL },
 		form: { email: 'reader@example.com' }
 	});
 
@@ -802,8 +812,15 @@ refused the address or the server had.
 **The consent checkbox.** It is `required`, so the browser blocks that field the same way — which
 means the server's "please agree to the terms" message is only reachable by a client that skips
 the browser's checks. A bot is such a client, so that is how the test reaches it: Playwright's
-`request` fixture posts the form without a browser at all. Chapter 14's unit test covers the same
-path from the other side.
+`request` fixture posts the form without a browser at all.
+
+Two headers matter for that post. `accept: text/html` is what a browser sends, and it is what makes
+the server answer with a page instead of a JSON document. And `origin` is what makes the server
+take the post for a same-site one: a form post that arrives from another origin is refused with a
+403, and a post with no origin at all is refused too — which is the right answer for a request
+that really did come from somewhere else.
+
+Chapter 14's unit test covers the same path from the other side.
 
 **The honeypot.** The form has a field that is hidden with `display: none`, and the action
 answers as if it worked when that field is filled in. Playwright will not type into a field that
