@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures.js';
 import { countRows, query } from './database.js';
+import { BASE_URL } from './paths.js';
 import { signUp } from './waitlist.js';
 
 /**
@@ -108,10 +109,13 @@ test('a bot that posts the form directly is swallowed', async ({ request }) => {
 	/*
 	 * A bot does not drive a browser: it posts the form. The `accept` header
 	 * is what a browser sends, and it is what makes the server answer with a
-	 * page instead of a JSON document.
+	 * page instead of a JSON document. The `origin` header is what a browser
+	 * sends too: without it the server takes the post for a cross-site one
+	 * and refuses it, which is the right answer for a request that really
+	 * did come from somewhere else.
 	 */
 	const response = await request.post('/up-to-date', {
-		headers: { accept: 'text/html' },
+		headers: { accept: 'text/html', origin: BASE_URL },
 		form: { email: 'bot@example.com', consent: 'yes', botdetect: 'i am a bot' }
 	});
 
@@ -131,7 +135,7 @@ test('the server refuses a signup without the agreement', async ({ request }) =>
 	 * client that skips the browser's checks. A bot is such a client.
 	 */
 	const response = await request.post('/up-to-date', {
-		headers: { accept: 'text/html' },
+		headers: { accept: 'text/html', origin: BASE_URL },
 		form: { email: 'reader@example.com' }
 	});
 

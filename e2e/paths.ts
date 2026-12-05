@@ -19,6 +19,16 @@
 export const PORT = Number(process.env.E2E_PORT ?? 4174);
 
 /**
+ * The address the tests talk to.
+ *
+ * The server sees every request as coming from this address, and it compares
+ * the `origin` header of a form post against it — so a post without the
+ * right origin is a cross-site post, and it is refused. The confirmation
+ * link in the email is built from the same origin.
+ */
+export const BASE_URL = `http://localhost:${PORT}`;
+
+/**
  * The local state directory the test server uses.
  *
  * Wrangler keeps the local database under `.wrangler/state`. A second

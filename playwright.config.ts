@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { DATABASE, PERSIST, PORT } from './e2e/paths.js';
+import { BASE_URL, DATABASE, PERSIST, PORT } from './e2e/paths.js';
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -26,7 +26,7 @@ export default defineConfig({
 		: [['list'], ['html', { open: 'never' }]],
 
 	use: {
-		baseURL: `http://localhost:${PORT}`,
+		baseURL: BASE_URL,
 		/*
 		 * Record every test, and keep the recording only when the test fails.
 		 * `on-first-retry` recorded nothing on a local run, because a local
@@ -60,7 +60,7 @@ export default defineConfig({
 			`npm exec -- wrangler d1 execute ${DATABASE} --local --persist-to ${PERSIST} --file=scripts/seed.sql`,
 			`npm exec -- wrangler dev .svelte-kit/cloudflare/_worker.js --port ${PORT} --persist-to ${PERSIST}`
 		].join(' && '),
-		url: `http://localhost:${PORT}`,
+		url: BASE_URL,
 		/*
 		 * Show what the four commands print. Playwright ignores a server's
 		 * stdout by default, so a build that failed looked like a server that
