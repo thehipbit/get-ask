@@ -1,21 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-
-/**
- * The port the test server runs on.
- *
- * Not 4173: `npm run preview` uses that one, and a developer who has the
- * preview open should not have their own server taken away by a test run.
- */
-const PORT = 4174;
-
-/**
- * The local state directory the test server uses.
- *
- * Wrangler keeps the local database under `.wrangler/state`. A second
- * directory gives the tests a database of their own, so a test run never
- * touches the signups in the developer's own database.
- */
-const PERSIST = '.wrangler/e2e';
+import { DATABASE, PERSIST, PORT } from './e2e/paths.js';
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -32,13 +16,24 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 
-	reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+	/*
+	 * `list` for the terminal, and `html` so that `npm run test:e2e:report`
+	 * has something to open — a local run used to write no report at all.
+	 * `github` adds the annotations to the pull request on CI.
+	 */
+	reporter: process.env.CI
+		? [['github'], ['list'], ['html', { open: 'never' }]]
+		: [['list'], ['html', { open: 'never' }]],
 
 	use: {
 		baseURL: `http://localhost:${PORT}`,
-		// Keep what a failed test did, so the failure can be watched step by
-		// step instead of guessed at from the error message.
-		trace: 'on-first-retry'
+		/*
+		 * Record every test, and keep the recording only when the test fails.
+		 * `on-first-retry` recorded nothing on a local run, because a local
+		 * run has no retries — and a failed local run is exactly when the
+		 * recording is worth having.
+		 */
+		trace: 'retain-on-failure'
 	},
 
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
@@ -54,16 +49,38 @@ export default defineConfig({
 	 * 3. seed it, so the "Up to Date" page has an announcement on it;
 	 * 4. serve the build with Wrangler, on its own port and with its own
 	 *    state directory.
+	 *
+	 * The port and the state directory come from `e2e/paths.ts`, the same
+	 * place the tests read the database from.
 	 */
 	webServer: {
 		command: [
 			'npm run build',
-			`npm exec -- wrangler d1 migrations apply get-ask --local --persist-to ${PERSIST}`,
-			`npm exec -- wrangler d1 execute get-ask --local --persist-to ${PERSIST} --file=scripts/seed.sql`,
+			`npm exec -- wrangler d1 migrations apply ${DATABASE} --local --persist-to ${PERSIST}`,
+			`npm exec -- wrangler d1 execute ${DATABASE} --local --persist-to ${PERSIST} --file=scripts/seed.sql`,
 			`npm exec -- wrangler dev .svelte-kit/cloudflare/_worker.js --port ${PORT} --persist-to ${PERSIST}`
 		].join(' && '),
 		url: `http://localhost:${PORT}`,
-		timeout: 120_000,
-		reuseExistingServer: !process.env.CI
+		/*
+		 * Show what the four commands print. Playwright ignores a server's
+		 * stdout by default, so a build that failed looked like a server that
+		 * never came up.
+		 */
+		stdout: 'pipe',
+		/*
+		 * The budget covers the build, the migrations, the seed and the
+		 * server starting up. A cold machine needs all of it.
+		 */
+		timeout: 240_000,
+		/*
+		 * Never reuse a server that happens to be on the port. The suite has
+		 * to run against the build it just made and the database it just
+		 * migrated; a server somebody left running may be an older build
+		 * writing to a different state directory, and the tests would read
+		 * one database while the app writes to another. With this off,
+		 * Playwright stops at once and says the port is taken, which is a
+		 * far better failure than a confusing one an hour later.
+		 */
+		reuseExistingServer: false
 	}
 });

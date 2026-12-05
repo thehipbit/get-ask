@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { DATABASE, PERSIST } from './paths.js';
 
 const exec = promisify(execFile);
 
@@ -13,17 +14,20 @@ const exec = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 /**
- * The state directory the test server uses.
+ * The Wrangler CLI, as a file.
  *
- * The same directory as in `playwright.config.ts`. The two cannot share one
- * constant — one is read by Wrangler and the other by Node — but they have to
- * be the same path, or the tests would read a different database from the one
- * the server writes to.
+ * `npm exec -- wrangler` works, but it costs an npm resolution on every call
+ * and it cannot be spawned on Windows without a shell — `npm` is `npm.cmd`
+ * there. The CLI is a Node script, so it is run with the Node that is
+ * already running the tests.
+ *
+ * It is resolved by path and not with an import, because Wrangler's `exports`
+ * map does not expose `./bin/wrangler.js`.
  */
-const PERSIST = '.wrangler/e2e';
+const WRANGLER = path.resolve(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 
-/** The database, as it is called in `wrangler.jsonc`. */
-const DATABASE = 'get-ask';
+/** The tables the waitlist writes to. */
+export type WaitlistTable = 'waitlist_signups' | 'request_log' | 'email_outbox' | 'audit_log';
 
 /**
  * Run a SQL command against the database the test server uses.
@@ -35,11 +39,9 @@ const DATABASE = 'get-ask';
  */
 export async function query(sql: string): Promise<Record<string, unknown>[]> {
 	const { stdout } = await exec(
-		'npm',
+		process.execPath,
 		[
-			'exec',
-			'--',
-			'wrangler',
+			WRANGLER,
 			'd1',
 			'execute',
 			DATABASE,
@@ -60,6 +62,18 @@ export async function query(sql: string): Promise<Record<string, unknown>[]> {
 }
 
 /**
+ * How many rows a table has.
+ *
+ * Most of the assertions in the suite are "nothing was written", and this
+ * says that in one word instead of a SQL string in every test.
+ */
+export async function countRows(table: WaitlistTable): Promise<number> {
+	const [row] = await query(`SELECT count(*) AS n FROM ${table}`);
+
+	return Number(row?.n ?? 0);
+}
+
+/**
  * Clear the tables the waitlist writes to.
  *
  * The tests share one database, so each test starts with an empty one. The
@@ -69,6 +83,9 @@ export async function query(sql: string): Promise<Record<string, unknown>[]> {
  * from one address, and every request in a test run comes from the same
  * address — so without this, the sixth test of a run would be turned away by
  * the rate limit because of the five before it.
+ *
+ * Nothing is cleared after a test, only before it. A run that failed leaves
+ * the rows behind on purpose, so they can be looked at.
  */
 export async function resetWaitlist(): Promise<void> {
 	await query(
@@ -87,12 +104,15 @@ export async function outboxFor(
 	recipient: string
 ): Promise<{ subject: string; body: string } | null> {
 	/*
-	 * The address comes from the test, not from a visitor, so it is safe to
-	 * put into the SQL. The CLI has no way of binding a parameter, which is
-	 * the one thing a real query would want.
+	 * The CLI has no way of binding a parameter, so the value is escaped
+	 * here. It comes from the test and not from a visitor, so it is not a
+	 * risk — but a helper that cannot be tricked is a helper that does not
+	 * have to be trusted.
 	 */
+	const safe = recipient.replaceAll("'", "''");
+
 	const rows = await query(
-		`SELECT subject, body FROM email_outbox WHERE recipient = '${recipient}' ORDER BY id DESC LIMIT 1`
+		`SELECT subject, body FROM email_outbox WHERE recipient = '${safe}' ORDER BY id DESC LIMIT 1`
 	);
 
 	const row = rows[0];

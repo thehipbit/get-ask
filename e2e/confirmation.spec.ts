@@ -1,7 +1,6 @@
-import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures.js';
-import { outboxFor, query } from './database.js';
-import { linkFrom } from './email.js';
+import { countRows, query } from './database.js';
+import { signUp, signUpAndReadTheLink } from './waitlist.js';
 
 /**
  * The double opt-in, from the browser down to the database.
@@ -12,25 +11,6 @@ import { linkFrom } from './email.js';
  * the same path a reader takes.
  */
 
-/** Sign somebody up, and return the confirmation link from the email. */
-async function signUpAndReadTheLink(page: Page, email: string): Promise<string> {
-	await page.goto('/up-to-date');
-
-	await page.getByLabel('Email address').fill(email);
-	await page.getByRole('checkbox').check();
-	await page.getByRole('button', { name: 'Join the waitlist' }).click();
-
-	await expect(page.getByRole('status')).toContainText('check your email');
-
-	const mail = await outboxFor(email);
-
-	if (!mail) {
-		throw new Error(`No email was written for ${email}.`);
-	}
-
-	return linkFrom(mail.body);
-}
-
 test('the link in the email confirms the address', async ({ page }) => {
 	const link = await signUpAndReadTheLink(page, 'reader@example.com');
 
@@ -39,8 +19,10 @@ test('the link in the email confirms the address', async ({ page }) => {
 	/*
 	 * The page does not confirm anything by itself: it shows a button. A
 	 * page that confirmed on a GET would confirm the address for the link
-	 * scanners in everybody's inbox.
+	 * scanners in everybody's inbox — so the row is still `pending` here.
 	 */
+	expect(await query('SELECT status FROM waitlist_signups')).toEqual([{ status: 'pending' }]);
+
 	await expect(page.getByRole('button', { name: 'Confirm my address' })).toBeVisible();
 
 	await page.getByRole('button', { name: 'Confirm my address' }).click();
@@ -71,4 +53,58 @@ test('a token that is not ours is refused', async ({ page }) => {
 	await page.getByRole('button', { name: 'Confirm my address' }).click();
 
 	await expect(page.getByRole('alert')).toContainText('This link is not valid any more.');
+});
+
+test('a link with no token is refused', async ({ page }) => {
+	await page.goto('/confirm');
+
+	await expect(page.getByRole('alert')).toContainText('missing its token');
+
+	// There is no button to press, because there is nothing to confirm.
+	await expect(page.getByRole('button', { name: 'Confirm my address' })).toHaveCount(0);
+});
+
+test('an expired link is refused', async ({ page }) => {
+	const link = await signUpAndReadTheLink(page, 'reader@example.com');
+
+	/*
+	 * The link works for 48 hours. The clock is moved back by writing to the
+	 * table, which is what the database is for — and it is the only way to
+	 * test this without waiting two days.
+	 */
+	await query(
+		"UPDATE waitlist_signups SET token_expires_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour')"
+	);
+
+	await page.goto(link);
+	await page.getByRole('button', { name: 'Confirm my address' }).click();
+
+	await expect(page.getByRole('alert')).toContainText('This link has expired.');
+
+	// An expired link does not confirm anything.
+	expect(await query('SELECT status FROM waitlist_signups')).toEqual([{ status: 'pending' }]);
+
+	// The attempt is on the record.
+	expect(
+		await query("SELECT event FROM audit_log WHERE event = 'waitlist.confirm_expired'")
+	).toHaveLength(1);
+});
+
+test('signing up again after confirming does not send another email', async ({ page }) => {
+	const link = await signUpAndReadTheLink(page, 'reader@example.com');
+
+	await page.goto(link);
+	await page.getByRole('button', { name: 'Confirm my address' }).click();
+
+	await expect(page.getByRole('status')).toContainText('Your address is confirmed');
+
+	// The same address, a second time.
+	await page.goto('/up-to-date');
+	await signUp(page, 'reader@example.com');
+
+	await expect(page.getByRole('status')).toContainText('You are already on the list');
+
+	// The address stays confirmed, and there is nothing left to confirm.
+	expect(await query('SELECT status FROM waitlist_signups')).toEqual([{ status: 'confirmed' }]);
+	expect(await countRows('email_outbox')).toBe(1);
 });

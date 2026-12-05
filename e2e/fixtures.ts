@@ -11,6 +11,7 @@ import { resetWaitlist } from './database.js';
  */
 export const test = base.extend<{ emptyDatabase: void }>({
 	emptyDatabase: [
+		// eslint-disable-next-line no-empty-pattern -- this fixture depends on no other fixture
 		async ({}, use) => {
 			await resetWaitlist();
 			await use();
