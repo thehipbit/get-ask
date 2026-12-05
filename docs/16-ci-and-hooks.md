@@ -253,6 +253,15 @@ This time the commit is refused, and the reason is printed:
 The file is not committed. Nothing is lost — the change is still in your working copy, and the
 commit can be retried once the error is gone.
 
+Take the probe out of the way before you go on:
+
+```sh
+git rm --cached src/lib/probe.ts && rm src/lib/probe.ts
+```
+
+`git rm --cached` takes the file out of the staging area and leaves it on disk; `rm` deletes it.
+Both are needed — the first one alone would leave a file behind that nothing is going to use.
+
 ### Getting out of the way
 
 Two escape hatches, and both of them are worth knowing.
@@ -646,15 +655,24 @@ git add src/lib/probe.ts
 git commit -m "feat: add a probe"
 ```
 
-The commit goes through, and the file in it is formatted. Remove the probe afterwards:
+The commit goes through, and the file in it is formatted — the hook rewrote it before the commit
+was made:
 
-```sh
-git rm --cached src/lib/probe.ts && rm src/lib/probe.ts
+```text
+export const answer = 42;
 ```
 
-> The file is removed from the staging area and from the working copy. `git rm --cached` on its
-> own would leave it on disk, which is not what you want for a file that was never meant to
-> exist.
+Now take the probe commit back, so that this chapter is still one commit:
+
+```sh
+git reset --soft HEAD~1
+git rm --cached src/lib/probe.ts
+rm src/lib/probe.ts
+```
+
+`git reset --soft` moves the branch back one commit and leaves the index alone, so the probe is
+still staged. `git rm --cached` takes it out of the index again, and `rm` deletes it from disk.
+Nothing is left over.
 
 Finally — and this is the part nothing above can prove — push a branch and open a pull request.
 That is the only way to see the workflow run:
