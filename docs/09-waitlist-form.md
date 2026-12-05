@@ -135,6 +135,7 @@ Two more places need to know about the page, so somebody can find it without sig
 The footer, in `src/lib/components/SiteFooter.svelte`, gets a link. Add this after the Privacy
 link:
 
+<!-- prettier-ignore -->
 ```svelte
 				<li>
 					<a href={resolve('/terms')} class="hover:text-foreground hover:underline">Terms</a>
@@ -198,7 +199,7 @@ Apply it:
 npm run db:migrate
 ```
 
-```
+```text
 🌀 Executing on local database get-ask (00000000-0000-0000-0000-000000000000) from .wrangler/state/v3/d1:
 🚣 2 commands executed successfully.
 ┌──────────────────┬────────┐
@@ -218,7 +219,7 @@ You can see the new column for yourself:
 npm run db:query -- "SELECT name FROM pragma_table_info('waitlist_signups')"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -435,11 +436,11 @@ export async function signUp({
 Five things in there are worth reading twice.
 
 **The email schema.** `z.string().trim().toLowerCase().max(254).pipe(z.email())` is a pipeline: trim
-the spaces, lower-case it, refuse anything longer than 254 characters, then check that it is an email
-address. `.pipe()` means "and then". Because the trimming happens _before_ the check, `"  Sam@Example.com "`
-is accepted and stored as `sam@example.com` — which matters, because the address is unique and we
-want one person to be one row. The 254 is the longest an email address can be; a browser will not
-let you type more than that anyway, but the server cannot trust the browser.
+the spaces, lower-case it, refuse anything longer than 254 characters, then check that it is an
+email address. `.pipe()` means "and then". Because the trimming happens _before_ the check, `"
+Sam@Example.com "` is accepted and stored as `sam@example.com` — which matters, because the address
+is unique and we want one person to be one row. The 254 is the longest an email address can be; a
+browser will not let you type more than that anyway, but the server cannot trust the browser.
 
 **The hash.** We never store the client address a request came from. We store
 `hashAddress(clientAddress)`, which is SHA-256 of the address with a salt in front of it. The same
@@ -724,7 +725,7 @@ One more thing before the page: Svelte's types do not know about `aria-descripti
 part of ARIA 1.3, and the list of ARIA attributes in Svelte's types is older than that. Run
 `npm run check` and it points straight at the field:
 
-```
+```text
 
 src/lib/components/WaitlistForm.svelte:109:4
 Error: Object literal may only specify known properties, and '"aria-description"' does not exist in type 'HTMLProps<"input", HTMLAttributes<any>>'. (ts)
@@ -850,7 +851,7 @@ export const prerender = true;
 
 and run `npm run build`. The build fails (the terminal colours are taken out here):
 
-```
+```text
 
 SvelteKit error: prerender_actions
 Cannot prerender pages with actions
@@ -865,7 +866,7 @@ To suppress or handle this error, implement `handleHttpError` in https://svelte.
 
 The build ends with:
 
-```
+```text
 error during build:
 [Error: Prerendering failed]
 ```
@@ -933,7 +934,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=reader@example.com&consent=yes"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -947,7 +948,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=reader@example.com&consent=yes"
 ```
 
-```
+```text
 status=403
 ```
 
@@ -979,7 +980,7 @@ Now look in the database. Chapter 08's `db:query` script is the easiest way:
 npm run db:query -- "SELECT email, status, consented_at FROM waitlist_signups"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -1017,7 +1018,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=reader@example.com"
 ```
 
-```
+```text
 status=400
 ```
 
@@ -1027,7 +1028,7 @@ No new row was added — the count is the one from the signup at the top of this
 npm run db:query -- "SELECT COUNT(*) AS count FROM waitlist_signups"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -1058,7 +1059,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=not-an-address&consent=yes"
 ```
 
-```
+```text
 status=400
 ```
 
@@ -1077,7 +1078,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=bot@example.com&consent=yes&botdetect=Acme+Ltd"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -1087,7 +1088,7 @@ Check that the bot is not on the list — the count has not moved:
 npm run db:query -- "SELECT COUNT(*) AS count FROM waitlist_signups"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -1136,45 +1137,45 @@ npm run db:query -- "DELETE FROM request_log"
 
 This chapter is done, so the status table in `README.md` changes. Find this row:
 
-```
+```text
 | 09      | Waitlist form                                                     | planned |
 ```
 
 and replace it with:
 
-```
+```text
 | 09      | [Waitlist form](docs/09-waitlist-form.md)                         | done    |
 ```
 
 In `docs/README.md`, the chapter table already lists chapter 09 — it needs the link, and a description
 that mentions the agreement. Replace:
 
-```
+```text
 | 09  | Waitlist form                                                | Signup form with validation and rate limiting                                      |
 ```
 
 with:
 
-```
+```text
 | 09  | [Waitlist form](09-waitlist-form.md)                         | Signup form with validation, rate limiting and consent                             |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 09–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 10–15 are not written yet. Each one will land here as a commit.
 ```
 
 The list of conventions at the bottom of `docs/README.md` gains one line. After
 `- Commands are shown in full and are safe to copy.` add:
 
-```
+```text
 - **Each chapter's own file is committed with the chapter.** `docs/NN-*.md` is part of the commit the
   chapter asks for at the end.
 ```
@@ -1201,7 +1202,7 @@ browser and look at that row:
 npm run db:query -- "SELECT email, status, consented_at FROM waitlist_signups WHERE email = 'sam@example.com'"
 ```
 
-```
+```text
 [
   {
     "results": [

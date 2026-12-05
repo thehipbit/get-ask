@@ -18,7 +18,7 @@ the tutorial folder next to the app so the README links resolve.
 
 Open the project in your editor. This is everything that is in it right now:
 
-```
+```text
 get-ask/
 ├─ src/
 │  ├─ routes/                    ← one folder per URL
@@ -82,7 +82,7 @@ Two more files can sit next to any route:
 
 ## 3. What happens when a visitor clicks a link
 
-```
+```text
  browser                    Cloudflare Worker (or the dev server)
     |                                    |
     |  GET /blog                         |
@@ -193,6 +193,7 @@ export const load: PageServerLoad = () => {
 
 And the page half:
 
+<!-- prettier-ignore -->
 ```svelte
 <!-- src/routes/hello/+page.svelte -->
 <script lang="ts">
@@ -262,8 +263,8 @@ cp -R /path/to/get-ask-tutorial/_goal/. ./_goal
 Replace `/path/to/get-ask-tutorial` with the folder where your tutorial files actually are. That
 folder holds the chapter files you are reading (`docs/00-…` and `docs/01-…`).
 
-The `docs/.` form copies the _contents_ of the folder, so it merges into an existing `docs/` instead of
-nesting a second one inside it.
+The `docs/.` form copies the _contents_ of the folder, so it merges into an existing `docs/` instead
+of nesting a second one inside it.
 
 The copy brings the tutorial's own `docs/README.md` with it. That is the same file the app tracks,
 so overwriting it is fine — but if your copy of the tutorial is newer than the app, the sentence in
@@ -276,38 +277,38 @@ all three.
 
 In `README.md`, in the **Status** table, replace the row for chapter 01:
 
-```
+```text
 | 01      | Project tour                                                      | planned |
 ```
 
 with:
 
-```
+```text
 | 01      | [Project tour](docs/01-project-tour.md)                           | done    |
 ```
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 01:
 
-```
+```text
 | 01  | Project tour                                                 | How the pieces fit together                                                        |
 ```
 
 with:
 
-```
+```text
 | 01  | [Project tour](01-project-tour.md)                           | How the pieces fit together                                                        |
 ```
 
 Third, the tutorial index says which chapters exist. In `docs/README.md`, replace this sentence — if
 it is still there (see step 8, the copy may already have done it):
 
-```
+```text
 Chapters 01–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 02–15 are not written yet. Each one will land here as a commit.
 ```
 

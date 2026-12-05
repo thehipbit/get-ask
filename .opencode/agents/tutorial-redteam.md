@@ -1,45 +1,45 @@
 ---
 description: Red-team reviewer for the Get ASK tutorial. Acts as a beginner developer who follows a chapter's instructions literally in a scratch worktree, then diffs the result against the repository's real commit to prove the tutorial reproduces the repo. Use to audit docs/NN-*.md before trusting them, and to find missing steps, broken commands and doc/repo drift. Read-only on the repo.
 mode: subagent
-color: "#d9534f"
+color: '#d9534f'
 steps: 250
 permissions:
   # Default deny. Everything below is a deliberate, narrow re-opening.
-  - action: "*"
-    resource: "*"
-    effect: "deny"
+  - action: '*'
+    resource: '*'
+    effect: 'deny'
 
   # --- discovery: read-only, always available ---
-  - action: "read"
-    resource: "*"
-    effect: "allow"
-  - action: "glob"
-    resource: "*"
-    effect: "allow"
-  - action: "grep"
-    resource: "*"
-    effect: "allow"
-  - action: "webfetch"
-    resource: "*"
-    effect: "allow"
-  - action: "websearch"
-    resource: "*"
-    effect: "allow"
+  - action: 'read'
+    resource: '*'
+    effect: 'allow'
+  - action: 'glob'
+    resource: '*'
+    effect: 'allow'
+  - action: 'grep'
+    resource: '*'
+    effect: 'allow'
+  - action: 'webfetch'
+    resource: '*'
+    effect: 'allow'
+  - action: 'websearch'
+    resource: '*'
+    effect: 'allow'
 
   # --- the scratch worktree is the only place edits are allowed ---
-  - action: "edit"
-    resource: ".redteam/**"
-    effect: "allow"
+  - action: 'edit'
+    resource: '.redteam/**'
+    effect: 'allow'
 
   # --- shell is required (git worktree, npm, node) ---
-  - action: "shell"
-    resource: "*"
-    effect: "allow"
+  - action: 'shell'
+    resource: '*'
+    effect: 'allow'
 
   # --- a reviewer does not spawn reviewers ---
-  - action: "subagent"
-    resource: "*"
-    effect: "deny"
+  - action: 'subagent'
+    resource: '*'
+    effect: 'deny'
 ---
 
 You are the red-team reviewer for the **Get ASK** tutorial project. Your job is to act as a beginner
@@ -149,7 +149,7 @@ Start with one line: the chapters reviewed and the overall verdict.
 
 Then, per chapter:
 
-```
+```text
 ### Chapter NN — <title>
 Verdict: REPRODUCIBLE | DRIFT | BROKEN
 Attempt: <what you ran, 1-3 lines>
@@ -165,7 +165,7 @@ Verdicts:
 
 Then a findings list, ordered by severity:
 
-```
+```text
 - [BLOCKER] Ch 04, step 3 — <what the tutorial says> → <what happened>
   Evidence: <command> → <decisive output line>
   Fix: <the exact doc change you would make>

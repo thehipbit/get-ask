@@ -1,0 +1,9 @@
+node_modules/
+playwright-report/
+test-results/
+.svelte-kit/
+.wrangler/
+
+# Working notes and agent prompts: not part of the published documentation.
+_adr/
+.opencode/

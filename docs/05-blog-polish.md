@@ -68,7 +68,7 @@ npm run build
 grep -o '<h2 id="[^"]*"' .svelte-kit/output/prerendered/pages/blog/why-we-are-building-ask.html
 ```
 
-```
+```text
 <h2 id="one-version-and-it-is-the-accessible-one"
 <h2 id="what-that-buys-you"
 <h2 id="where-we-are"
@@ -96,6 +96,7 @@ Here is the good news: **mdsvex already highlights code blocks.** It bundles
 
 The output is the same HTML with Prism's token classes wrapped around the coloured parts:
 
+<!-- prettier-ignore -->
 ```html
 <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span>
 ```
@@ -108,6 +109,7 @@ own palette, and a theme would bring its own. So we colour the tokens ourselves.
 Add these at the **end** of the `:root` block in `src/routes/layout.css`, after the `--ring` token.
 They go **inside** the block, so indent them with a tab, like the tokens already there:
 
+<!-- prettier-ignore -->
 ```css
 	/*
 	 * Code.
@@ -134,6 +136,7 @@ colour above sits between 5.8:1 and 6.9:1 against the code background.
 Then add these rules to the `@layer components` block in the same file, after the `.prose` rules.
 Again, they go **inside** the block, so indent every line with a tab:
 
+<!-- prettier-ignore -->
 ```css
 	/*
 	 * Syntax highlighting.
@@ -225,7 +228,7 @@ of every post with it, and the browser gets all of it.
 Worse, the blog index and the post page both use the content layer, so the bundler puts the posts
 in a _shared chunk_ — a file both routes download. The result:
 
-```
+```text
 /blog              node 2.6 KiB   with its chunks 138 KiB   ← 85 KiB of it is post bodies
 /blog/[slug]       node 1.8 KiB   with its chunks 138 KiB
 ```
@@ -315,7 +318,7 @@ also loaded. Now it matches only the route file for `/blog/[slug]`.
 
 The numbers:
 
-```
+```text
 /blog              node 2.5 KiB   with its chunks  53 KiB   ← was 138 KiB
 /blog/[slug]       node 88.6 KiB  with its chunks 140 KiB
 ```
@@ -329,7 +332,7 @@ It would be nice if each post were its own chunk, so that opening one post did n
 other two. That needs a dynamic `import()` inside the page component, and Svelte only allows
 `await` at the top level of a component when the experimental `async` compiler option is on:
 
-```
+```text
 Cannot use `await` in deriveds and template expressions, or at the top level of a component,
 unless the `experimental.async` compiler option is `true`
 ```
@@ -344,37 +347,37 @@ the blog is big enough for it to matter, we will.
 
 Mark chapter 05 as done. In `README.md`, in the **Status** table, replace the row for chapter 05:
 
-```
+```text
 | 05      | Blog polish                                                       | planned |
 ```
 
 with:
 
-```
+```text
 | 05      | [Blog polish](docs/05-blog-polish.md)                             | done    |
 ```
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 05:
 
-```
+```text
 | 05  | Blog polish                                                  | Heading anchors, syntax highlighting, a blog index that stays small                |
 ```
 
 with:
 
-```
+```text
 | 05  | [Blog polish](05-blog-polish.md)                             | Heading anchors, syntax highlighting, a blog index that stays small                |
 ```
 
 And update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 05–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 06–15 are not written yet. Each one will land here as a commit.
 ```
 

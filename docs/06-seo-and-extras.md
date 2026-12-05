@@ -843,13 +843,13 @@ says the status is 404.
 
 This chapter is done, so the status table in `README.md` changes. Find this row:
 
-```
+```text
 | 06      | SEO and extras                                                    | planned |
 ```
 
 and replace it with:
 
-```
+```text
 | 06      | [SEO and extras](docs/06-seo-and-extras.md)                       | done    |
 ```
 
@@ -857,25 +857,25 @@ No other row moves: this chapter does not add a chapter, it only fills one in.
 
 In `docs/README.md`, the chapter table already lists chapter 06 — it only needs the link. Replace:
 
-```
+```text
 | 06  | SEO and extras                                               | Meta tags, sitemap, RSS, legal pages, 404                                          |
 ```
 
 with:
 
-```
+```text
 | 06  | [SEO and extras](06-seo-and-extras.md)                       | Meta tags, sitemap, RSS, legal pages, 404                                          |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 06–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 07–15 are not written yet. Each one will land here as a commit.
 ```
 

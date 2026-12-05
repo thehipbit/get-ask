@@ -193,7 +193,7 @@ route file per post, so each one ships only its own body.
 result and throw a message that names the file and lists every problem with it. A post with a
 number instead of a summary and a date that is not a date produces:
 
-```
+```text
 Invalid frontmatter in /src/content/blog/hello.md:
 ✖ Invalid input: expected string, received number
   → at summary
@@ -720,7 +720,7 @@ The first time you build, you will see this for every Markdown file — three ti
 so six times in a full `npm run build` (the server bundle and the client bundle are built
 separately):
 
-```
+```text
 `context="module"` is deprecated, use the `module` attribute instead
 ```
 
@@ -733,6 +733,7 @@ option it does not use itself, so it goes next to `compilerOptions` — not insi
 
 In `vite.config.ts`, add an `onwarn` handler to the `sveltekit(...)` options:
 
+<!-- prettier-ignore -->
 ```js
 sveltekit({
 	compilerOptions: {
@@ -812,37 +813,37 @@ opening the file.
 
 In `README.md`, in the **Status** table, replace the row for chapter 04:
 
-```
+```text
 | 04      | Blog                                                              | planned |
 ```
 
 with:
 
-```
+```text
 | 04      | [Blog](docs/04-blog.md)                                           | done    |
 ```
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 04:
 
-```
+```text
 | 04  | Blog                                                         | Markdown posts, zod-validated frontmatter, blog list and post pages                |
 ```
 
 with:
 
-```
+```text
 | 04  | [Blog](04-blog.md)                                           | Markdown posts, zod-validated frontmatter, blog list and post pages                |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 04–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 05–15 are not written yet. Each one will land here as a commit.
 ```
 

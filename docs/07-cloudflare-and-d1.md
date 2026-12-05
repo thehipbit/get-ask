@@ -111,14 +111,14 @@ Wrangler prints a banner with its version first, and a few lines about the remot
 change from release to release, so ignore them and look for these lines — the stable part of the
 output:
 
-```
+```text
 🌀 Executing on local database get-ask (00000000-0000-0000-0000-000000000000) from .wrangler/state/v3/d1:
 🚣 1 command executed successfully.
 ```
 
 And then the answer itself:
 
-```
+```text
 [
   {
     "results": [
@@ -192,6 +192,7 @@ export async function load() {
 
 And `src/routes/db-check/+page.svelte`:
 
+<!-- prettier-ignore -->
 ```svelte
 <script lang="ts">
 	import type { PageProps } from './$types';
@@ -211,7 +212,7 @@ npm run dev
 
 and open <http://localhost:5173/db-check>. The page says:
 
-```
+```text
 Database check
 The database answered: 1
 ```
@@ -230,7 +231,7 @@ Two things about this route are worth knowing:
 If you add `export const prerender = true` to this route to see what happens, `npm run build`
 fails with:
 
-```
+```text
 Error: Cannot access cloudflare:workers in a prerenderable route
 ```
 
@@ -269,37 +270,37 @@ Four rules, which the next chapters follow without repeating them:
 
 This chapter is done, so the status table in `README.md` changes. Find this row:
 
-```
+```text
 | 07      | Cloudflare and D1                                                 | planned |
 ```
 
 and replace it with:
 
-```
+```text
 | 07      | [Cloudflare and D1](docs/07-cloudflare-and-d1.md)                 | done    |
 ```
 
 In `docs/README.md`, the chapter table already lists chapter 07 — it only needs the link. Replace:
 
-```
+```text
 | 07  | Cloudflare and D1                                            | Local D1 development against a real database                                       |
 ```
 
 with:
 
-```
+```text
 | 07  | [Cloudflare and D1](07-cloudflare-and-d1.md)                 | Local D1 development against a real database                                       |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 07–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 08–15 are not written yet. Each one will land here as a commit.
 ```
 

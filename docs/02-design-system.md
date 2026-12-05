@@ -427,6 +427,7 @@ coming.
 
 Create `src/routes/blog/+page.svelte`:
 
+<!-- prettier-ignore -->
 ```svelte
 <h1>Blog</h1>
 <p>Posts arrive in chapter 04.</p>
@@ -434,6 +435,7 @@ Create `src/routes/blog/+page.svelte`:
 
 Create `src/routes/up-to-date/+page.svelte`:
 
+<!-- prettier-ignore -->
 ```svelte
 <h1>Up to Date</h1>
 <p>The latest announcement and the waitlist form arrive in chapters 08 to 11.</p>
@@ -475,37 +477,37 @@ accessibility checks in chapter 13 are for.
 
 Mark chapter 02 as done. In `README.md`, in the **Status** table, replace the row for chapter 02:
 
-```
+```text
 | 02      | Design system                                                     | planned |
 ```
 
 with:
 
-```
+```text
 | 02      | [Design system](docs/02-design-system.md)                         | done    |
 ```
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 02:
 
-```
+```text
 | 02  | Design system                                                | Brand tokens and the app shell                                                     |
 ```
 
 with:
 
-```
+```text
 | 02  | [Design system](02-design-system.md)                         | Brand tokens and the app shell                                                     |
 ```
 
 And update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 02–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 03–15 are not written yet. Each one will land here as a commit.
 ```
 

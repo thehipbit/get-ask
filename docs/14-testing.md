@@ -1,7 +1,8 @@
 # Chapter 14 — Testing
 
-**What you will build:** the test suites for the parts of the site that are not the marketing copy: the
-server modules behind the waitlist, the smaller server modules, and the components that need a browser.
+**What you will build:** the test suites for the parts of the site that are not the marketing copy:
+the server modules behind the waitlist, the smaller server modules, and the components that need a
+browser.
 
 **Time:** about 45 minutes.
 
@@ -11,9 +12,9 @@ server modules behind the waitlist, the smaller server modules, and the componen
 
 ## 1. The brief
 
-The site is an accessibility tool, and its own test story is part of that promise. Chapter 13 added the
-axe checks that run against the homepage. Those are the automated half of the accessibility story, and
-they are only as good as the code they run against.
+The site is an accessibility tool, and its own test story is part of that promise. Chapter 13 added
+the axe checks that run against the homepage. Those are the automated half of the accessibility
+story, and they are only as good as the code they run against.
 
 But an axe check on the homepage is a check that lives in one file. The rest of the site — the waitlist
 action, the announcement list, the confirmation flow — has no coverage at all. And the component tests
@@ -36,11 +37,12 @@ export function db(): D1Database {
 }
 ```
 
-A mock database is needed for testing: the real `env.DB` binding is the Worker's D1 binding, tied to the
-live Cloudflare environment, so it can't be swapped out during a test.
+A mock database is needed for testing: the real `env.DB` binding is the Worker's D1 binding, tied to
+the live Cloudflare environment, so it can't be swapped out during a test.
 
-The problem is that the database itself is not mockable in place. The `cloudflare:workers` module is provided by the
-Cloudflare adapter as a virtual module, and Vitest cannot intercept a virtual module, so this fails:
+The problem is that the database itself is not mockable in place. The `cloudflare:workers` module is
+provided by the Cloudflare adapter as a virtual module, and Vitest cannot intercept a virtual
+module, so this fails:
 
 ```ts
 vi.mock('cloudflare:workers', () => ({ env: { DB: fakeDatabase } }));
@@ -64,7 +66,8 @@ vi.mock('#lib/server/db.js', async () => {
 beforeEach(() => resetTestDatabase());
 ```
 
-Production code does not change. We just need to mock the module that returns the database instead of trying to mock the virtual module provided by the Cloudflare adapter.
+Production code does not change. We just need to mock the module that returns the database instead
+of trying to mock the virtual module provided by the Cloudflare adapter.
 
 ## 3. A fake database
 
@@ -73,8 +76,9 @@ Mocking the seam is only useful if something pretends to be the database. Two ch
 1. Hand-write an in-memory object with the methods the tests need.
 2. Back the fake with SQLite, and run the real migrations against it.
 
-The second is the better tutorial choice, because the migrations are the contract. A fake object written by
-hand will drift from the schema the moment somebody adds a column; a fake backed by SQLite does not.
+The second is the better tutorial choice, because the migrations are the contract. A fake object
+written by hand will drift from the schema the moment somebody adds a column; a fake backed by
+SQLite does not.
 
 Node 22 ships `node:sqlite`, so the fake can be a real database. The two things to know:
 
@@ -93,8 +97,8 @@ for (const path of Object.keys(migrations).sort()) {
 }
 ```
 
-- The fake implements the slice of the D1 statement API the app uses. D1 lets you call `run`, `first` and
-  `all` on a statement directly, or after `bind`; the fake does the same:
+- The fake implements the slice of the D1 statement API the app uses. D1 lets you call `run`,
+  `first` and `all` on a statement directly, or after `bind`; the fake does the same:
 
 ```ts
 export type TestStatement = {
@@ -150,15 +154,15 @@ Two more server modules are small but load-bearing, and both are easy to leave o
 // src/lib/server/mail.spec.ts
 ```
 
-The announcements module is a `SELECT … ORDER BY published_at DESC` and a map; the test inserts two rows
-and expects the newer one first.
+The announcements module is a `SELECT … ORDER BY published_at DESC` and a map; the test inserts two
+rows and expects the newer one first.
 
 The mail module writes to the outbox; the test reads the row back.
 
 ## 6. Testing the components
 
-The component test runner was set up in chapter 00 and exercised in chapter 13; chapter 14 uses it for a
-page component that renders into the document head.
+The component test runner was set up in chapter 00 and exercised in chapter 13; chapter 14 uses it
+for a page component that renders into the document head.
 
 ```ts
 // src/lib/components/Seo.svelte.test.ts
@@ -175,9 +179,9 @@ test('writes the title, description and canonical URL into the head', async () =
 });
 ```
 
-The rest of the component suite already exists: the header toggle, the waitlist form's focus moves, the
-axe checks. Chapter 13 added the axe checks; this chapter adds the component tests for the head, and
-for the success message the waitlist form shows after a good signup.
+The rest of the component suite already exists: the header toggle, the waitlist form's focus moves,
+the axe checks. Chapter 13 added the axe checks; this chapter adds the component tests for the head,
+and for the success message the waitlist form shows after a good signup.
 
 ## 7. Update the status tables
 
@@ -185,19 +189,19 @@ Mark chapter 14 as done.
 
 In `README.md`, in the **Status** table, replace the row for chapter 14:
 
-```
+```text
 | 14      | Testing                                                           | planned |
 ```
 
 with:
 
-```
+```text
 | 14      | [Testing](docs/14-testing.md)                                     | done    |
 ```
 
 And move the rows for the chapters after it down by one, so the unwritten ones read 15, 16 and 17:
 
-```
+```text
 | 15      | End-to-end tests                                                  | planned |
 | 16      | CI and hooks                                                      | planned |
 | 17      | Deploy                                                            | planned |
@@ -205,25 +209,25 @@ And move the rows for the chapters after it down by one, so the unwritten ones r
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 14:
 
-```
+```text
 | 14  | Testing                                                | Unit, component and end-to-end test suites                                         |
 ```
 
 with:
 
-```
+```text
 | 14  | [Testing](14-testing.md)                              | Unit, component and end-to-end test suites                                         |
 ```
 
 And update the sentence that says which chapters are not written yet:
 
-```
+```text
 Chapters 14–16 are not written yet. Each one will land here as a commit.
 ```
 
 becomes:
 
-```
+```text
 Chapters 15–17 are not written yet. Each one will land here as a commit.
 ```
 

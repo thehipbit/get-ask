@@ -1,6 +1,7 @@
 # Get ASK — build tutorial
 
-A step-by-step guide that builds **Get ASK**, the product announcement site for _ASK — the Accessible Survey Kit_.
+A step-by-step guide that builds **Get ASK**, the product announcement site for _ASK — the
+Accessible Survey Kit_.
 
 Each chapter is one git commit. Follow along chapter by chapter and you end with a deployed-ready
 SvelteKit app plus the understanding of how every piece works.

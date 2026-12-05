@@ -993,7 +993,7 @@ Two more files need to know about the new folder.
 
 The tests write their output to disk, so `.gitignore` gets three lines:
 
-```
+```text
 # Playwright
 /test-results
 /playwright-report
@@ -1020,13 +1020,13 @@ Mark chapter 15 as done.
 
 In `README.md`, in the **Status** table, replace the row for chapter 15:
 
-```
+```text
 | 15      | End-to-end tests                                                  | planned |
 ```
 
 with:
 
-```
+```text
 | 15      | [End-to-end tests](docs/15-end-to-end-tests.md)                   | done    |
 ```
 
@@ -1034,39 +1034,39 @@ Nothing else moves: chapters 16 and 17 were already numbered 16 and 17, and they
 
 The **Scripts** table in the same file gets the two scripts a reader will use:
 
-```
+```text
 | `npm run test:e2e`    | Run the end-to-end tests once                                    |
 | `npm run test:e2e:ui` | Run the end-to-end tests in the Playwright UI                    |
 ```
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 15:
 
-```
+```text
 | 15  | End-to-end tests                                             | End-to-end test suites with Playwright                                             |
 ```
 
 with:
 
-```
+```text
 | 15  | [End-to-end tests](15-end-to-end-tests.md)                   | End-to-end test suites with Playwright                                             |
 ```
 
 And chapter 14's row says "Unit, component and end-to-end test suites", but chapter 14 has no
 end-to-end tests — this chapter does. Narrow it:
 
-```
+```text
 | 14  | [Testing](14-testing.md)                                     | Unit and component test suites                                                     |
 ```
 
 Then update the sentence that says which chapters are not written yet:
 
-```
+```text
 Chapters 15–17 are not written yet. Each one will land here as a commit.
 ```
 
 becomes:
 
-```
+```text
 Chapters 16–17 are not written yet. Each one will land here as a commit.
 ```
 
@@ -1091,7 +1091,7 @@ All five must pass.
 `npm run test:e2e` builds the app, applies the migrations, starts the server and runs the fourteen
 tests. The output ends with:
 
-```
+```text
   14 passed
 ```
 

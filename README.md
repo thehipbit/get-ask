@@ -59,7 +59,8 @@ Then open <http://localhost:5173>.
 | `npm run build`       | Regenerate Cloudflare types and build for production             |
 | `npm run preview`     | Run the production build locally through `wrangler`              |
 | `npm run check`       | Regenerate Cloudflare types and type-check Svelte and TypeScript |
-| `npm run lint`        | Check formatting and lint rules                                  |
+| `npm run lint`        | Check formatting, lint rules and the Markdown                    |
+| `npm run lint:md`     | Check the Markdown on its own with markdownlint                  |
 | `npm run format`      | Format the codebase with Prettier                                |
 | `npm test`            | Run the test suites once                                         |
 | `npm run test:e2e`    | Run the end-to-end tests once                                    |
@@ -68,7 +69,7 @@ Then open <http://localhost:5173>.
 
 ## Layout
 
-```
+```text
 src/
 ├─ routes/          file-based routing; +page.svelte = a page, +page.server.ts = server logic
 ├─ lib/             our code: components, utilities, server modules

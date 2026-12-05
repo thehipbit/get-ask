@@ -138,7 +138,7 @@ npx shadcn-svelte@1.8.1 add button card -y
 
 The CLI writes:
 
-```
+```text
 src/lib/components/ui/button/   button.svelte, index.ts
 src/lib/components/ui/card/     card.svelte, card-header.svelte, card-title.svelte,
                                 card-description.svelte, card-content.svelte,
@@ -659,37 +659,37 @@ All must pass.
 
 In `README.md`, in the **Status** table, replace the row for chapter 03:
 
-```
+```text
 | 03      | Homepage                                                          | planned |
 ```
 
 with:
 
-```
+```text
 | 03      | [Homepage](docs/03-homepage.md)                                   | done    |
 ```
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 03:
 
-```
+```text
 | 03  | Homepage                                                     | The static landing page                                                            |
 ```
 
 with:
 
-```
+```text
 | 03  | [Homepage](03-homepage.md)                                   | The static landing page                                                            |
 ```
 
 And update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 03–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 04–15 are not written yet. Each one will land here as a commit.
 ```
 

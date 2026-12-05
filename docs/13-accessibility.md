@@ -142,6 +142,7 @@ adds the class to the `<html>` element:
 Then the switch itself, in `src/lib/components/SiteHeader.svelte`. The state lives in the component,
 the class lives on the document, and the choice is remembered:
 
+<!-- prettier-ignore -->
 ```svelte
 <script lang="ts">
 	// ...the navigation from chapter 02...
@@ -197,8 +198,8 @@ colour alone — the accessible name says what the switch does.
 
 Two gaps, two fixes.
 
-**After a client-side navigation**, focus should move to the main landmark. The fix is one callback in
-`src/routes/+layout.svelte`:
+**After a client-side navigation**, focus should move to the main landmark. The fix is one callback
+in `src/routes/+layout.svelte`:
 
 ```svelte
 <script lang="ts">
@@ -246,9 +247,9 @@ navigation of type `enter`. On that one the fix does nothing, so focus stays at 
 visitor should not land inside the main landmark before they have reached the navigation. Every later
 navigation swapped the page, so it moves focus to the main landmark.
 
-**After a failed form submit**, focus should move to the field that was wrong. The fix is an effect in
-`src/lib/components/WaitlistForm.svelte`. The form hands its errors down through the `form` prop, so
-an `$effect` keyed on that prop moves focus as soon as an error appears:
+**After a failed form submit**, focus should move to the field that was wrong. The fix is an effect
+in `src/lib/components/WaitlistForm.svelte`. The form hands its errors down through the `form`
+prop, so an `$effect` keyed on that prop moves focus as soon as an error appears:
 
 ```ts
 let emailInput = $state<HTMLInputElement | null>(null);
@@ -295,9 +296,9 @@ The client test project picks it up through its include pattern (`src/**/*.svelt
 and `npm test` runs it in Chromium while the plain unit tests run in Node.
 
 What the automated checks cover: landmarks, heading order, a page has a heading, forms have labels,
-links have names, lists are lists, and colour contrast. The checks that need a human reading order, a
-keyboard-only flow or a screen reader going out loud stay manual — the automated checks are the floor,
-not the ceiling.
+links have names, lists are lists, and colour contrast. The checks that need a human reading order,
+a keyboard-only flow or a screen reader going out loud stay manual — the automated checks are the
+floor, not the ceiling.
 
 ## 6. Update the status tables
 
@@ -305,13 +306,13 @@ Mark chapter 13 as done.
 
 In `README.md`, in the **Status** table, replace the row for chapter 13:
 
-```
+```text
 | 13      | Accessibility                                                     | planned |
 ```
 
 with:
 
-```
+```text
 | 13      | [Accessibility](docs/13-accessibility.md)                     | done    |
 ```
 
@@ -319,25 +320,25 @@ Nothing moves: chapters 15, 16 and 17 stay where they are, still planned.
 
 In `docs/README.md`, replace:
 
-```
+```text
 | 13  | Accessibility                                                | WCAG 2.2 AA hardening and automated checks                                         |
 ```
 
 with:
 
-```
+```text
 | 13  | [Accessibility](13-accessibility.md)                    | WCAG 2.2 AA hardening and automated checks                                         |
 ```
 
 And update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 14–16 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 15–17 are not written yet. Each one will land here as a commit.
 ```
 

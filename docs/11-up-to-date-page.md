@@ -52,7 +52,7 @@ Look at what is in it:
 npm run db:query -- "SELECT slug, title, body, published_at FROM announcements"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -103,7 +103,7 @@ npm run db:seed
 npm run db:query -- "SELECT body FROM announcements"
 ```
 
-```
+```text
         "body": "Join the waitlist on this page and we will email you once to confirm your address, and once more when ASK is ready to try."
 ```
 
@@ -446,7 +446,7 @@ Look at the headings on the page:
 curl -s http://localhost:5173/up-to-date | grep -oE "<h[1-3][^>]*>[^<]*</h[1-3]>"
 ```
 
-```
+```text
 <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Up to Date</h1>
 <h2 id="announcement-heading" class="text-2xl font-semibold tracking-tight">Latest announcement</h2>
 <h3 class="mt-2 text-2xl font-semibold tracking-tight">The waitlist is open</h3>
@@ -465,7 +465,7 @@ The announcement is written out in full, not linked to:
 curl -s http://localhost:5173/up-to-date | grep -o "Join the waitlist on this page[^<]*" | head -1
 ```
 
-```
+```text
 Join the waitlist on this page and we will email you once to confirm your address, and once more when ASK is ready to try.
 ```
 
@@ -494,7 +494,7 @@ Reload the page — no rebuild, no restart:
 curl -s http://localhost:5173/up-to-date | grep -oE "<h[1-3][^>]*>[^<]*</h[1-3]>"
 ```
 
-```
+```text
 <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Up to Date</h1>
 <h2 id="announcement-heading" class="text-2xl font-semibold tracking-tight">Latest announcement</h2>
 <h3 class="mt-2 text-2xl font-semibold tracking-tight">Early access opens in January</h3>
@@ -533,7 +533,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=up-to-date@example.com&consent=yes"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -541,7 +541,7 @@ status=200
 npm run db:query -- "SELECT email, status FROM waitlist_signups WHERE email = 'up-to-date@example.com'"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -566,37 +566,37 @@ This chapter is done, so the status tables change.
 
 In `README.md`, find this row:
 
-```
+```text
 | 11      | Up to Date page                                                   | planned |
 ```
 
 and replace it with:
 
-```
+```text
 | 11      | [Up to Date page](docs/11-up-to-date-page.md)                     | done    |
 ```
 
 In `docs/README.md`, replace:
 
-```
+```text
 | 11  | Up to Date page                                              | Latest announcement, waitlist form, blog teasers                                   |
 ```
 
 with:
 
-```
+```text
 | 11  | [Up to Date page](11-up-to-date-page.md)                     | Latest announcement, waitlist form, blog teasers                                   |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 11–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 12–15 are not written yet. Each one will land here as a commit.
 ```
 
@@ -628,7 +628,7 @@ are at the bottom. Sign up with a fresh address and check that the row is `pendi
 npm run db:query -- "SELECT email, status FROM waitlist_signups WHERE email = 'up-to-date@example.com'"
 ```
 
-```
+```text
         "email": "up-to-date@example.com",
         "status": "pending"
 ```

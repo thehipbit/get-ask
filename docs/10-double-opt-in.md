@@ -105,7 +105,7 @@ Apply it:
 npm run db:migrate
 ```
 
-```
+```text
 Migrations to be applied:
 ┌───────────────────────┐
 │ name                  │
@@ -329,6 +329,7 @@ export async function signUp({
 Now the body. After the rate limit and before the upsert, we ask whether this address is already
 confirmed:
 
+<!-- prettier-ignore -->
 ```ts
 	/*
 	 * Has this address confirmed before?
@@ -364,6 +365,7 @@ confirmed:
 
 Then the token, and the upsert that stores its hash:
 
+<!-- prettier-ignore -->
 ```ts
 	/*
 	 * The confirmation token.
@@ -571,6 +573,7 @@ export const actions: Actions = {
 	default: async ({ request, getClientAddress, url }) => {
 ```
 
+<!-- prettier-ignore -->
 ```ts
 		// The IP address the request came from. The module hashes it.
 		const clientAddress = getClientAddress();
@@ -755,6 +758,7 @@ Double opt-in changes what the site promises, so the words have to change with i
 
 In `src/lib/components/WaitlistForm.svelte`, the success message becomes:
 
+<!-- prettier-ignore -->
 ```svelte
 	{#if form?.success}
 		<p role="status" class="mt-3 text-sm text-muted-foreground">
@@ -784,6 +788,7 @@ The `form` prop type grows a field to match:
 
 The consent label has to match as well — the site now sends two emails, so it says so:
 
+<!-- prettier-ignore -->
 ```svelte
 		<label for="waitlist-consent" class="text-sm text-muted-foreground">
 			I agree to the
@@ -796,6 +801,7 @@ The consent label has to match as well — the site now sends two emails, so it 
 
 In `src/routes/privacy/+page.svelte`, the "What we collect" section now says:
 
+<!-- prettier-ignore -->
 ```svelte
 		<p class="mt-4">
 			If you join the waitlist, we store the email address you give us, the dates you joined, agreed
@@ -811,6 +817,7 @@ agreement went in.
 
 The "Why we collect it" section gains a paragraph and loses a promise it cannot keep:
 
+<!-- prettier-ignore -->
 ```svelte
 		<p class="mt-4">
 			So we can tell you when ASK is ready. We send one email to confirm the address, one when the
@@ -843,6 +850,7 @@ In `src/routes/terms/+page.svelte`, the "Joining the waitlist" section gains a p
 
 and the "Leaving" section stops promising an unsubscribe link in an email that does not have one:
 
+<!-- prettier-ignore -->
 ```svelte
 		<p class="mt-4">
 			Every email after you confirm has an unsubscribe link. You can also write to us and ask us to
@@ -931,7 +939,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=sam@example.com&consent=yes"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -941,7 +949,7 @@ The row is `pending`, and it has a token hash and an expiry:
 npm run db:query -- "SELECT email, status, token_hash, token_expires_at FROM waitlist_signups WHERE email = 'sam@example.com'"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -966,7 +974,7 @@ The email is in the outbox. The link is in the body:
 npm run db:query -- "SELECT recipient, body FROM email_outbox"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -990,7 +998,7 @@ the link — everything between `token=` and the end of the link — and open th
 curl -s "http://localhost:5173/confirm?token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU" | grep -o "Press the button to confirm it."
 ```
 
-```
+```text
 Press the button to confirm it.
 ```
 
@@ -1000,7 +1008,7 @@ The page shows a button — and the row is still `pending`, because a `GET` does
 npm run db:query -- "SELECT status FROM waitlist_signups WHERE email = 'sam@example.com'"
 ```
 
-```
+```text
         "status": "pending",
 ```
 
@@ -1013,7 +1021,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -1023,7 +1031,7 @@ And now the row is confirmed:
 npm run db:query -- "SELECT email, status, confirmed_at, token_expires_at FROM waitlist_signups WHERE email = 'sam@example.com'"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -1053,7 +1061,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "token=bogus-token"
 ```
 
-```
+```text
 status=404
 ```
 
@@ -1067,7 +1075,7 @@ curl -s -X POST http://localhost:5173/confirm \
   -d "token=wFdsRK_NX9JldRWmlQfk75sWEhnKmdrhpM-G-oUWfLU" | grep -o "already confirmed[^<]*"
 ```
 
-```
+```text
 already confirmed — nothing else to do. We will email you once when ASK is
 ```
 
@@ -1088,7 +1096,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=sam@example.com&consent=yes"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -1096,7 +1104,7 @@ status=200
 npm run db:query -- "SELECT COUNT(*) AS emails FROM email_outbox"
 ```
 
-```
+```text
         "emails": 1,
 ```
 
@@ -1106,7 +1114,7 @@ One email, not two. And the row is still confirmed:
 npm run db:query -- "SELECT status FROM waitlist_signups WHERE email = 'sam@example.com'"
 ```
 
-```
+```text
         "status": "confirmed",
 ```
 
@@ -1125,7 +1133,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "email=jo@example.com&consent=yes"
 ```
 
-```
+```text
 status=200
 ```
 
@@ -1135,7 +1143,7 @@ Read that token out of the outbox — the newest row is the one for `jo@example.
 npm run db:query -- "SELECT body FROM email_outbox WHERE recipient = 'jo@example.com'"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -1164,7 +1172,7 @@ curl -s -o /dev/null -w "status=%{http_code}\n" \
   -d "token=Kd8pQw3rTn6Zx1LbVc0mYs9AfH2jE7uW5iRvNx4PqTa"
 ```
 
-```
+```text
 status=410
 ```
 
@@ -1176,37 +1184,37 @@ This chapter is done, so the status tables change.
 
 In `README.md`, find this row:
 
-```
+```text
 | 10      | Double opt-in                                                     | planned |
 ```
 
 and replace it with:
 
-```
+```text
 | 10      | [Double opt-in](docs/10-double-opt-in.md)                         | done    |
 ```
 
 In `docs/README.md`, replace:
 
-```
+```text
 | 10  | Double opt-in                                                | Confirmation tokens and the `/confirm` route                                       |
 ```
 
 with:
 
-```
+```text
 | 10  | [Double opt-in](10-double-opt-in.md)                     | Confirmation tokens and the `/confirm` route                                       |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 10–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 11–15 are not written yet. Each one will land here as a commit.
 ```
 
@@ -1240,7 +1248,7 @@ newest link, and look at the row:
 npm run db:query -- "SELECT email, status, confirmed_at FROM waitlist_signups WHERE email = 'jo@example.com'"
 ```
 
-```
+```text
 [
   {
     "results": [

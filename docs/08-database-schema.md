@@ -155,13 +155,15 @@ The whole block then looks like this:
 (The `db:seed` script is used in section 4, and `db:query` in sections 3, 4 and 5, but it is easier
 to add all three lines at once.)
 
-The `db:query` script ends in `--command` with nothing after it. That is deliberate: whatever you write after the script name is the SQL. Give it a query and it runs it against the local database:
+The `db:query` script ends in `--command` with nothing after it. That is deliberate: whatever you
+write after the script name is the SQL. Give it a query and it runs it against the local database:
 
 ```sh
 npm run db:query -- "SELECT name FROM sqlite_master WHERE type = 'table'"
 ```
 
-Note the `--` before the query. It tells npm "everything after this belongs to the script, not to npm", so the quoted SQL reaches Wrangler intact.
+Note the `--` before the query. It tells npm "everything after this belongs to the script, not to
+npm", so the quoted SQL reaches Wrangler intact.
 
 Then run it:
 
@@ -172,7 +174,7 @@ npm run db:migrate
 Wrangler asks whether it may take the database offline while it migrates — the same thing it does
 to a real database — so answer `y` and press Enter:
 
-```
+```text
 Your database may not be available to serve requests during the migration, continue? y
 🌀 Executing on local database get-ask (00000000-0000-0000-0000-000000000000) from .wrangler/state/v3/d1:
 🚣 9 commands executed successfully.
@@ -193,7 +195,7 @@ Check what is in the database now:
 npm run db:query -- "SELECT name FROM sqlite_master WHERE type = 'table'"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -231,7 +233,7 @@ migrations have run) and to SQLite (`sqlite_sequence` counts the rows of every t
 Run `npm run db:migrate` a second time and nothing happens: Wrangler remembers which migrations
 have been applied, and only runs the new ones.
 
-```
+```text
 ✅ No migrations to apply!
 ```
 
@@ -245,7 +247,7 @@ them apart, and it will happily compare two of them as text.
 So we pick one format and make the schema enforce it. Every timestamp in this database is **ISO 8601
 in UTC, with milliseconds**:
 
-```
+```text
 2026-11-18T10:30:58.720Z
 ```
 
@@ -273,7 +275,7 @@ SQLite's own format — it is simply not _our_ format:
 npm run db:query -- "INSERT INTO request_log (ip_hash, route, created_at) VALUES ('x', '/up-to-date', '2026-11-18 10:00:00')"
 ```
 
-```
+```text
 ✘ [ERROR] CHECK constraint failed: created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
 ```
 
@@ -283,7 +285,7 @@ And this one is not a date at all — the 45th of January does not exist, and th
 npm run db:query -- "INSERT INTO request_log (ip_hash, route, created_at) VALUES ('x', '/up-to-date', '2026-13-45T10:00:00.000Z')"
 ```
 
-```
+```text
 ✘ [ERROR] CHECK constraint failed: created_at IS strftime('%Y-%m-%dT%H:%M:%fZ', created_at): SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)
 ```
 
@@ -305,7 +307,7 @@ CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0
 but SQLite allows at most **ten** character classes in a `GLOB` pattern. This one has seventeen, and
 the database refuses to run it at all:
 
-```
+```text
 ✘ [ERROR] LIKE or GLOB pattern too complex: SQLITE_ERROR
 ```
 
@@ -346,7 +348,7 @@ The `db:seed` script you added in section 3 runs it:
 npm run db:seed
 ```
 
-```
+```text
 🌀 Executing on local database get-ask (00000000-0000-0000-0000-000000000000) from .wrangler/state/v3/d1:
 🚣 1 command executed successfully.
 ```
@@ -357,7 +359,7 @@ Check it landed:
 npm run db:query -- "SELECT title FROM announcements"
 ```
 
-```
+```text
 [
   {
     "results": [
@@ -400,7 +402,7 @@ npm run preview
 
 Then open this in your browser:
 
-```
+```text
 http://localhost:4173/cdn-cgi/local/explorer
 ```
 
@@ -466,7 +468,7 @@ ls .wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite
 
 That prints two files:
 
-```
+```text
 .wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2b04bf514d9facfd57ed57d849e77241a7adc99d1c1545d06688b43d84248.sqlite
 .wrangler/state/v3/d1/miniflare-D1DatabaseObject/metadata.sqlite
 ```
@@ -509,37 +511,37 @@ on your own machine.
 
 This chapter is done, so the status table in `README.md` changes. Find this row:
 
-```
+```text
 | 08      | Database schema                                                   | planned |
 ```
 
 and replace it with:
 
-```
+```text
 | 08      | [Database schema](docs/08-database-schema.md)                     | done    |
 ```
 
 In `docs/README.md`, the chapter table already lists chapter 08 — it only needs the link. Replace:
 
-```
+```text
 | 08  | Database schema                                              | Tables, migrations, seed data                                                      |
 ```
 
 with:
 
-```
+```text
 | 08  | [Database schema](08-database-schema.md)                     | Tables, migrations, seed data                                                      |
 ```
 
 Then update the sentence about which chapters exist. In `docs/README.md`, replace:
 
-```
+```text
 Chapters 08–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 09–15 are not written yet. Each one will land here as a commit.
 ```
 

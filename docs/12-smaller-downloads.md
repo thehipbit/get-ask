@@ -35,7 +35,7 @@ npm run build
 grep -rl 'this blog doubles as a changelog' .svelte-kit/output/client/
 ```
 
-```
+```text
 .svelte-kit/output/client/_app/immutable/nodes/5.CENlrC3u.js
 ```
 
@@ -228,7 +228,7 @@ Run it:
 node scripts/bundle-size.mjs
 ```
 
-```
+```text
 route              node       eager      on demand
 ------------------ ---------- ---------- ----------
 /                    6.8 KiB  129.1 KiB    0.0 KiB
@@ -491,6 +491,7 @@ export function load({ params }) {
 
 `src/routes/blog/[slug]/+page.svelte` changes in two places. The import:
 
+<!-- prettier-ignore -->
 ```svelte
 import { getPostComponent } from '#lib/content/post-components.js';
 ```
@@ -506,13 +507,14 @@ const Post = $derived(await getPostComponent(data.post.slug));
 
 There is an `await` in there, and Svelte does not allow that by default:
 
-```
+```text
 Cannot use `await` in deriveds and template expressions, or at the top level of a component,
 unless the `experimental.async` compiler option is `true`
 ```
 
 Turn it on in `vite.config.ts`:
 
+<!-- prettier-ignore -->
 ```ts
 sveltekit({
 	compilerOptions: {
@@ -548,7 +550,7 @@ npm run build
 node scripts/bundle-size.mjs
 ```
 
-```
+```text
 route              node       eager      on demand
 ------------------ ---------- ---------- ----------
 /                    6.8 KiB  130.9 KiB    0.0 KiB
@@ -571,7 +573,7 @@ grep -rl 'this blog doubles as a changelog' .svelte-kit/output/client/
 grep -rl 'does a lot of work in product teams' .svelte-kit/output/client/
 ```
 
-```
+```text
 .svelte-kit/output/client/_app/immutable/chunks/StFbJj8X.js
 .svelte-kit/output/client/_app/immutable/chunks/BxYfS--F.js
 ```
@@ -588,7 +590,7 @@ no longer ships to the browser:
 find .svelte-kit/output/client -name '*.js' | xargs wc -c | tail -1
 ```
 
-```
+```text
 223301 total
 ```
 
@@ -606,7 +608,7 @@ npm run preview
 Open <http://localhost:4173/blog>, click one post, and look at what the browser fetched. Three
 files:
 
-```
+```text
 1432  /_app/immutable/nodes/5.Nk2apkNu.js          the page
  533  /blog/why-we-are-building-ask/__data.json     the frontmatter
 1296  /_app/immutable/chunks/ScQfzTkD.js            the post
@@ -618,6 +620,7 @@ About three kilobytes, and one of them is the post you asked for.
 
 The second thing nobody in this tutorial wrote about is in `src/app.html`:
 
+<!-- prettier-ignore -->
 ```html
 <body data-sveltekit-preload-data="hover">
 ```
@@ -687,6 +690,7 @@ So with `preload_data` set to `tap` (1):
 
 One word in `src/app.html`:
 
+<!-- prettier-ignore -->
 ```html
 <body data-sveltekit-preload-data="tap">
 ```
@@ -716,13 +720,13 @@ Mark chapter 12 as done.
 In `README.md`, in the **Status** table, replace the row for chapter 12 — the Accessibility row the
 plan had sitting there — with the row for the chapter you just built:
 
-```
+```text
 | 12      | Accessibility                                                     | planned |
 ```
 
 with:
 
-```
+```text
 | 12      | [Smaller downloads](docs/12-smaller-downloads.md)                   | done    |
 ```
 
@@ -733,25 +737,25 @@ planned after that — Testing, CI and Deploy — moved down a row to 14, 15 and
 
 In `docs/README.md`, in the chapter table, replace the row for chapter 12:
 
-```
+```text
 | 12  | Accessibility                                                | WCAG 2.2 AA hardening and automated checks                                         |
 ```
 
 with:
 
-```
+```text
 | 12  | [Smaller downloads](12-smaller-downloads.md)              | One chunk per post, and no downloading on hover                                      |
 ```
 
 And move the four rows after it down by one as well. Then replace:
 
-```
+```text
 Chapters 12–15 are not written yet. Each one will land here as a commit.
 ```
 
 with:
 
-```
+```text
 Chapters 13–16 are not written yet. Each one will land here as a commit.
 ```
 
