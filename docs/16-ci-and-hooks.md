@@ -2,7 +2,7 @@
 
 **What you will build:** two gates that run your checks for you — a git hook that checks the
 files you are about to commit, and a GitHub Actions workflow that checks the whole project on
-every push and every pull request.
+every push to `main` and every pull request.
 
 **Time:** about 45 minutes.
 
@@ -28,22 +28,22 @@ remembered to run five commands" is where good intentions go to die.
 
 There are two answers to that, and this chapter builds both of them.
 
-**Before the commit.** A git hook runs when you commit. It looks at the files you staged — the
-ones you changed — and checks those. It takes a second or two.
+**Before the commit.** A git hook runs when you commit. It checks the files you staged, and only
+those. It takes a second or two.
 
-**After the commit.** A CI pipeline runs when you push. It looks at the whole project, on a
-clean machine that has none of your settings, your shortcuts or your history. It takes a few
-minutes.
+**After the commit.** A CI pipeline runs when you push to `main` or open a pull request. It
+looks at the whole project, on a clean machine that has none of your settings, your shortcuts
+or your history. It takes a few minutes.
 
 | Where               | What it runs                                       | When                                     | Can it be skipped? |
 | ------------------- | -------------------------------------------------- | ---------------------------------------- | ------------------ |
 | The pre-commit hook | prettier, eslint, markdownlint — staged files only | Every commit                             | Yes: `--no-verify` |
-| GitHub Actions      | check, lint, test, build, e2e                      | Every push to `main`, every pull request | No                 |
+| GitHub Actions      | check, lint, test, build, route sizes, e2e         | Every push to `main`, every pull request | No                 |
 
 The last column is the whole point of the chapter.
 
 A git hook lives in your working copy. It can be switched off — `git commit --no-verify` skips
-it, and `HUSKY=0 git commit …` switches off every hook you have — and it only ever sees what
+it, and `HUSKY=0 git commit …` switches off every husky hook — and it only ever sees what
 you remembered to stage. It is a convenience.
 
 A CI run lives on GitHub's servers. It cannot be skipped by a tired developer, it sees the
@@ -59,7 +59,7 @@ cheaper thing than a broken commit on a pull request.
 
 ## 2. Husky
 
-Git has had hooks for nearly twenty years. You can put a script in `.git/hooks/pre-commit`, and
+Git has had hooks for over twenty years. You can put a script in `.git/hooks/pre-commit`, and
 Git runs it before every commit. It works, and almost nobody uses it, because `.git/` is not in
 the repository: the next person to clone the project has no hooks at all.
 
@@ -72,9 +72,10 @@ Install it:
 npm install --save-dev husky
 ```
 
-> This project wants Node 22.22.2 exactly — `.nvmrc` pins it and `.npmrc` sets
-> `engine-strict=true`, so npm refuses to install on anything else. If the command above fails
-> with `EBADENGINE`, run `nvm use` first.
+> This project wants Node 22.22.2 — `.nvmrc` pins it, `package.json` requires `^22.22.2`, and
+> `.npmrc` sets `engine-strict=true`, so npm refuses to install on an older Node 22 or on Node
+> 23 and later. If the command above fails with `EBADENGINE`, run `nvm use` first: it reads
+> `.nvmrc` and switches to the version the project expects.
 
 Then let it set itself up:
 
@@ -122,9 +123,11 @@ Husky does not put a script in `.git/hooks/`. It points Git at a different folde
 git config core.hooksPath .husky/_
 ```
 
-The `.husky/_` folder is generated — a small shim per hook, and the wrapper that runs them. It
-is not yours to edit, and it is not yours to commit: husky writes a `.gitignore` inside it
-containing `*`, so the folder ignores itself. You will never see it in `git status`.
+The `.husky/_` folder is generated — a small shim per hook, and the wrapper that runs them.
+Every `npm install` writes it again, which is why a fresh clone has working hooks without
+anybody setting them up. It is not yours to edit, and it is not yours to commit: husky writes a
+`.gitignore` inside it containing `*`, so the folder ignores itself. You will never see it in
+`git status`.
 
 And husky gives up quietly when it should. `HUSKY=0` in the environment stops it installing
 anything, and stops every hook from running. Section 5 needs that.
@@ -173,12 +176,13 @@ export default {
 
 Three things in there are worth reading twice.
 
-**The array runs its commands in order.** Prettier and ESLint both _edit_ the files they are
-given, and lint-staged runs the patterns below at the same time. Two tools writing the same file
-at the same moment is a race, and the winner is whichever one finished last. An array —
-`['prettier --write', 'eslint --fix']` — runs one after the other, so ESLint sees the code
-Prettier has just formatted. That is the order `npm run lint` uses as well: `prettier --check .`
-first, then `eslint .`, then `markdownlint`.
+**The array runs its commands in order.** lint-staged starts the tasks for every glob at the
+same time, and inside one glob an array runs its commands one after the other. The order
+matters because Prettier and ESLint both _edit_ the files they are given: two tools writing the
+same file at the same moment is a race, and the winner is whichever one finished last. Keeping
+them in one array — `['prettier --write', 'eslint --fix']` — removes the race, so ESLint sees
+the code Prettier has just formatted. That is the order `npm run lint` uses as well:
+`prettier --check .` first, then `eslint .`, then `markdownlint`.
 
 **The globs have no directory in them.** `*.ts` matches `src/lib/thing.ts` and
 `src/routes/+page.ts` alike, because a pattern without a slash matches the file name anywhere in
@@ -191,10 +195,14 @@ disagreement between them: format first, then lint what was formatted.
 
 ### The lockfile
 
-The `*.json` pattern matches `package-lock.json`, and Prettier would happily reformat it — and a
-lockfile that changes shape on every commit is a lockfile nobody can read a diff of. That is why
-`.prettierignore` lists it, and why Prettier honours that file even for a file it is handed by
-name: the lockfile is left alone.
+The `*.json` pattern matches `package-lock.json`, and the lockfile belongs to npm: it is
+rewritten whenever a dependency changes, so a formatter with opinions about it would leave a diff
+nobody made. That is why `.prettierignore` lists it — and Prettier honours that file even for a
+file it is handed by name, so the hook leaves the lockfile alone.
+
+The committed lockfile happens to be in Prettier's shape already, so today the ignore changes
+nothing. That is the point of it: whether the lockfile matches Prettier is npm's business, not
+something a commit should depend on.
 
 ### The config file in the project
 
@@ -215,12 +223,16 @@ config files are on it — `eslint.config.js` and `prettier.config.js` — so ad
 
 ### What it does to your working copy
 
-lint-staged takes a backup of your unstaged changes before it starts, and puts them back
-afterwards. That is what makes it safe to run a formatter on a file you have half-changed: if
-the task fails, your half-finished version is still there.
+lint-staged is careful with a file you have half-staged. Before it runs anything it takes a
+backup of the original state, and it hides the unstaged changes in a partially staged file, so
+the tasks only ever see what you staged. The hidden changes are applied back afterwards.
 
-If a task _succeeds_ and changed the file, the new version is put back into the staging area.
-The commit therefore contains the fixed file, not the broken one.
+That is what makes it safe to run a formatter on a file you have half-changed. If a task fails,
+everything the tasks did is reverted and the commit is abandoned — your half-finished version is
+still there, exactly as you left it.
+
+If a task _succeeds_ and changed the file, the new version is staged, so the commit contains the
+fixed file, not the broken one.
 
 ## 4. The hook in practice
 
@@ -245,8 +257,10 @@ git add src/lib/probe.ts
 git commit -m "feat: add a probe"
 ```
 
-The commit does not fail. The hook rewrites the file, puts the rewritten version back into the
-staging area, and the commit goes through — with the fix in it:
+The commit does not fail. lint-staged prints its own progress — backing up, running the two
+tasks, staging what they changed — and then git makes the commit. The hook rewrites the file,
+puts the rewritten version back into the staging area, and the commit goes through with the fix
+in it:
 
 ```text
 export const answer = 42;
@@ -276,16 +290,18 @@ git add src/lib/probe.ts
 git commit -m "feat: add a probe"
 ```
 
-This time the commit is refused, and the reason is printed:
+This time the commit is refused. Prettier runs first and passes; ESLint cannot fix `if (true)`,
+so lint-staged reverts everything it did and husky prints the last line:
 
 ```text
   2:6  error  Unexpected constant condition  no-constant-condition
 
 ✖ 1 problem (1 error, 0 warnings)
+husky - pre-commit script failed (code 1)
 ```
 
-The file is not committed. Nothing is lost — the change is still in your working copy, and the
-commit can be retried once the error is gone.
+The file is not committed. Nothing is lost — the probe is still staged and still on disk, exactly
+as you wrote it, and the commit can be retried once the error is gone.
 
 Take the probe out of the way before you go on:
 
@@ -311,9 +327,9 @@ check you can skip and a check you cannot.
 
 ## 5. GitHub Actions
 
-A git hook only ever runs on the machine that has it. GitHub Actions runs on GitHub's servers:
-every push and every pull request starts a job on a fresh Linux machine, installs the
-dependencies, and runs what you tell it to.
+A git hook only ever runs on the machine that has it. GitHub Actions runs on GitHub's servers: a
+push to `main` and every pull request start a run on a fresh Linux machine, which installs the
+dependencies and runs what you tell it to.
 
 ### The project has to be on GitHub
 
@@ -321,26 +337,39 @@ Everything up to now has been local. Chapter 00 ran `git init`, which made a rep
 history and no remote — nothing has ever left this machine. A workflow only runs on a project
 that is on GitHub, so the project has to go there.
 
-> If your project already has a remote — because you cloned it, or because you added one
-> earlier — skip this section. Everything below it still works.
+> If your project already has a remote with `main` on it — because you cloned it, or because
+> you pushed one earlier — skip this section. Everything below it still works.
 
 Create an empty repository on GitHub: a repository with no README, no `.gitignore` and no
 licence, so that the first push has nothing to reconcile. Then point the local project at it:
 
 ```sh
-git remote add origin https://github.com/<your-name>/get-ask.git
+git remote add origin https://github.com/your-name/get-ask.git
 ```
 
 `git remote add` writes the address into `.git/config` — the local half of the project, and the
-half that is not in the repository. Nothing is pushed yet: the push comes at the end of the
-chapter, with the chapter's own commit on it.
+half that is not in the repository.
 
-> The URL is yours to fill in. GitHub shows it on the new repository's page, and the push
-> command is on the same page under **Push an existing repository**.
+Now push what is there:
+
+```sh
+git push --set-upstream origin main
+```
+
+That sends the history of the chapters so far, and it matters more than it looks. **GitHub
+sets the default branch on the very first push** — there is no way to choose it before that. A
+pull request needs a base branch to be opened against, and the default branch is the one it
+offers, so `main` has to go up before anything else can.
+
+The chapter's own commit goes onto a branch in section 10.
+
+> The URL is yours to fill in: replace `your-name` with your GitHub username. GitHub shows the
+> address on the new repository's page, and the push command is on the same page under **Push an
+> existing repository**.
 >
 > A reader with no GitHub account can still do everything else in this chapter: the hook is
-> local, and the workflow file is in the repository either way. It is the last section that
-> needs the account.
+> local, and the workflow file is in the repository either way. The account is needed for the
+> push in this section and for the pull request in section 10 — and for nothing else.
 
 ### The workflow
 
@@ -470,12 +499,17 @@ push to your branch and one that cannot.
 pointless, so it is cancelled rather than left to finish for nobody.
 
 **`HUSKY: 0`.** `npm ci` runs the `prepare` script, and our `prepare` script ends with husky.
-Without this, every CI run would install git hooks into a machine that has no use for them, and
-would print a line about it. With it, husky prints one line and moves on.
+Without this, every CI run would install git hooks into a machine that has no use for them — and
+would say nothing about it, which is worse. With it, husky prints one line and moves on:
+
+```text
+HUSKY=0 skip install
+```
 
 ### The first job
 
-`verify` runs the cheap checks, in the order a chapter's checkpoint runs them.
+`verify` runs the cheap checks, in the order a chapter's checkpoint runs them. Its name says
+check, lint and test; it builds and measures the routes as well.
 
 `node-version-file: '.nvmrc'` is worth a second look. The project pins its Node version in
 `.nvmrc` and declares it in `package.json`; the workflow reads the same file, so there is one
@@ -552,10 +586,11 @@ The workflow runs it too, after the build:
 It works because the build has already run: the script reads the chunk graph the build wrote
 into `.svelte-kit/output/client/_app/immutable` and adds the sizes up.
 
-It **reports; it does not fail**. The script has no threshold, so a route that grew by ten
-kilobytes is a line in the log, not a red cross on the pull request. Making it fail would mean
-giving the script a budget, which is a change to the script rather than to the pipeline — a
-chapter of its own, on a day when the sizes are worth arguing about.
+It **reports; it does not fail on size**. The script has no threshold, so a route that grew by
+ten kilobytes is a line in the log, not a red cross on the pull request. (It does fail if the
+build output is missing, which is why the step comes after the build.) Making it fail on size
+would mean giving the script a budget, which is a change to the script rather than to the
+pipeline — a chapter of its own, on a day when the sizes are worth arguing about.
 
 What it buys is attention. The sizes that chapter 12 measured by hand are now measured on every
 push, so a change that quietly doubles a route shows up in the log of the pull request that
@@ -617,6 +652,7 @@ fixed stuff
 ✖   type may not be empty [type-empty]
 
 ✖   found 2 problems, 0 warnings
+ⓘ   Get help: https://github.com/conventional-changelog/commitlint/#what-is-commitlint
 ```
 
 `$1` is the path to the file git wrote the message into — the hook is handed a path, not the
@@ -626,8 +662,9 @@ And `--no` matters for a reason that is easy to miss. Without it, npx would inst
 on the spot if it were missing, and the commit would be checked against whatever version npx
 found that day. A missing dependency should fail loudly, not be papered over.
 
-The rules themselves are the conventional ones: a type from a fixed list, a colon, a subject
-that is not empty, a subject with no full stop at the end, and a subject that fits on one line.
+The rules themselves are the conventional ones: a lowercase type from a fixed list (`feat`,
+`fix`, `docs`, `chore`, `refactor`, `test` and a few more), a colon, a subject that is not empty
+and does not end in a full stop, and a header of at most 100 characters.
 
 ## 8. Update the status tables
 
@@ -697,7 +734,7 @@ becomes:
 Chapter 17 is not written yet. It will land here as a commit.
 ```
 
-The **The stack** list in the same file gains a line:
+The **The stack** list in the same file gains one line, after the testing tools:
 
 ```markdown
 - **Vitest** (unit + component), **Playwright** (end-to-end), ESLint, Prettier
@@ -762,10 +799,19 @@ git switch -c ci/try-it
 git push --set-upstream origin ci/try-it
 ```
 
+`git switch -c` creates a branch and switches to it — the newer spelling of `git checkout -b` —
+and it takes the commit with it, because a branch is created from the commit you are on. The
+branch now has `main` as its base and the chapter's commit on top of it, which is exactly what
+a pull request wants.
+
 GitHub prints the address of the new branch when the push is done, and the page it opens has a
 **Compare & pull request** button. Press it, and the checks start.
 
-> `git switch -c` creates a branch and switches to it — the newer spelling of `git checkout -b`.
+Merge it when they are green, and the commit is on `main`.
+
+> GitHub offers three ways to merge: a merge commit, a squash, or a rebase. **Rebase and merge**
+> keeps the history the way the rest of this tutorial writes it — one commit per chapter, in
+> order — so that is the one to pick here.
 
 A green run is the first proof that CI works. Everything before this was a proof that the
 commands work on your machine, which is a different thing and a weaker one.
