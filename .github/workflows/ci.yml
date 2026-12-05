@@ -17,8 +17,8 @@ on:
 permissions:
   contents: read
 
-# One run per branch. A new push makes the run before it pointless, so it is
-# cancelled.
+# One run per branch or pull request. A new push makes the run before it
+# pointless, so it is cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

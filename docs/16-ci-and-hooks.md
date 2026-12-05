@@ -35,10 +35,10 @@ ones you changed — and checks those. It takes a second or two.
 clean machine that has none of your settings, your shortcuts or your history. It takes a few
 minutes.
 
-| Where               | What it runs                                       | When                        | Can it be skipped? |
-| ------------------- | -------------------------------------------------- | --------------------------- | ------------------ |
-| The pre-commit hook | prettier, eslint, markdownlint — staged files only | Every commit                | Yes: `--no-verify` |
-| GitHub Actions      | check, lint, test, build, e2e                      | Every push and pull request | No                 |
+| Where               | What it runs                                       | When                                     | Can it be skipped? |
+| ------------------- | -------------------------------------------------- | ---------------------------------------- | ------------------ |
+| The pre-commit hook | prettier, eslint, markdownlint — staged files only | Every commit                             | Yes: `--no-verify` |
+| GitHub Actions      | check, lint, test, build, e2e                      | Every push to `main`, every pull request | No                 |
 
 The last column is the whole point of the chapter.
 
@@ -71,6 +71,10 @@ Install it:
 ```sh
 npm install --save-dev husky
 ```
+
+> This project wants Node 22.22.2 exactly — `.nvmrc` pins it and `.npmrc` sets
+> `engine-strict=true`, so npm refuses to install on anything else. If the command above fails
+> with `EBADENGINE`, run `nvm use` first.
 
 Then let it set itself up:
 
@@ -192,6 +196,23 @@ lockfile that changes shape on every commit is a lockfile nobody can read a diff
 `.prettierignore` lists it, and why Prettier honours that file even for a file it is handed by
 name: the lockfile is left alone.
 
+### The config file in the project
+
+`tsconfig.json` has an `include` list: the files that belong to the project. The other two
+config files are on it — `eslint.config.js` and `prettier.config.js` — so add this one too:
+
+```jsonc
+"include": [
+	"src",
+	"e2e",
+	"vite.config.ts",
+	"playwright.config.ts",
+	"prettier.config.js",
+	"eslint.config.js",
+	"lint-staged.config.js"
+],
+```
+
 ### What it does to your working copy
 
 lint-staged takes a backup of your unstaged changes before it starts, and puts them back
@@ -234,6 +255,18 @@ export const answer = 42;
 That is the useful part. The hook is not a gate that says no. It is a formatter that says "here,
 let me fix that", and fixes it for you. The commit that lands is already formatted, and you
 never saw a diff of it.
+
+Take the probe back, so that this chapter is still one commit at the end:
+
+```sh
+git reset --soft HEAD~1
+git rm --cached src/lib/probe.ts
+rm src/lib/probe.ts
+```
+
+`git reset --soft` moves the branch back one commit and leaves the index alone, so the probe is
+still staged — as a new file, because the commit it was in no longer exists. `git rm --cached`
+takes it out of the index again, and `rm` deletes it from disk. Nothing is left over.
 
 Now the other way round, with something ESLint cannot fix:
 
@@ -288,6 +321,9 @@ Everything up to now has been local. Chapter 00 ran `git init`, which made a rep
 history and no remote — nothing has ever left this machine. A workflow only runs on a project
 that is on GitHub, so the project has to go there.
 
+> If your project already has a remote — because you cloned it, or because you added one
+> earlier — skip this section. Everything below it still works.
+
 Create an empty repository on GitHub: a repository with no README, no `.gitignore` and no
 licence, so that the first push has nothing to reconcile. Then point the local project at it:
 
@@ -301,6 +337,10 @@ chapter, with the chapter's own commit on it.
 
 > The URL is yours to fill in. GitHub shows it on the new repository's page, and the push
 > command is on the same page under **Push an existing repository**.
+>
+> A reader with no GitHub account can still do everything else in this chapter: the hook is
+> local, and the workflow file is in the repository either way. It is the last section that
+> needs the account.
 
 ### The workflow
 
@@ -326,8 +366,8 @@ on:
 permissions:
   contents: read
 
-# One run per branch. A new push makes the run before it pointless, so it is
-# cancelled.
+# One run per branch or pull request. A new push makes the run before it
+# pointless, so it is cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -426,8 +466,8 @@ that is not `main` does not start a run of its own; the pull request does that j
 repository does not need to write to it, and saying so is the difference between a job that can
 push to your branch and one that cannot.
 
-**The concurrency.** One run per branch. A new push makes the run before it pointless, so it is
-cancelled rather than left to finish for nobody.
+**The concurrency.** One run per branch or pull request. A new push makes the run before it
+pointless, so it is cancelled rather than left to finish for nobody.
 
 **`HUSKY: 0`.** `npm ci` runs the `prepare` script, and our `prepare` script ends with husky.
 Without this, every CI run would install git hooks into a machine that has no use for them, and
@@ -510,7 +550,7 @@ The workflow runs it too, after the build:
 ```
 
 It works because the build has already run: the script reads the chunk graph the build wrote
-into `.svelte-kit/output/client` and adds the sizes up.
+into `.svelte-kit/output/client/_app/immutable` and adds the sizes up.
 
 It **reports; it does not fail**. The script has no threshold, so a route that grew by ten
 kilobytes is a line in the log, not a red cross on the pull request. Making it fail would mean
@@ -545,6 +585,14 @@ Configure it, in `commitlint.config.js`:
  * follows: a type, a colon, a subject. `feat:`, `docs:`, `fix:` and the rest.
  */
 export default { extends: ['@commitlint/config-conventional'] };
+```
+
+And add it to the `include` list in `tsconfig.json`, next to the other config files:
+
+```jsonc
+"eslint.config.js",
+"lint-staged.config.js",
+"commitlint.config.js"
 ```
 
 And add the hook, in `.husky/commit-msg`:
@@ -634,7 +682,7 @@ In `docs/README.md`, in the chapter table, replace the row for chapter 16:
 with:
 
 ```text
-| 16  | [CI and hooks](16-ci-and-hooks.md)                   | GitHub Actions, husky, lint-staged                                                 |
+| 16  | [CI and hooks](16-ci-and-hooks.md)                           | GitHub Actions, husky, lint-staged                                                 |
 ```
 
 And update the sentence that says which chapters are not written yet:
@@ -697,9 +745,8 @@ git rm --cached src/lib/probe.ts
 rm src/lib/probe.ts
 ```
 
-`git reset --soft` moves the branch back one commit and leaves the index alone, so the probe is
-still staged. `git rm --cached` takes it out of the index again, and `rm` deletes it from disk.
-Nothing is left over.
+The same three commands as in section 4: the branch goes back one commit, the probe comes out of
+the index, and the file comes off the disk. Nothing is left over.
 
 ## 10. Commit
 
