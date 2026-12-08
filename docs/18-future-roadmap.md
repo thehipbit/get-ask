@@ -315,11 +315,11 @@ nothing to honour today — but the rule belongs in the checklist before there i
 None of this is needed for the site to work. It is needed for the site to keep working when it
 matters.
 
-### 6.1 A domain, and the real `site.url`
+### 6.1 A domain
 
-`src/lib/config.ts` still says `https://get-ask.example.workers.dev`. Every canonical URL, the
-sitemap and the feed are built from that one constant, so it is the first thing to fix and it takes
-a minute. Chapter 17's deploy prints the real `workers.dev` address; copy it there.
+`src/lib/config.ts` says the real `workers.dev` address — the one chapter 17's deploy prints. Every
+canonical URL, the sitemap and the feed are built from that one constant, and a reader who follows
+the tutorial puts their own address there.
 
 A domain of your own is the step after that. It costs money — the Workers free plan does not
 include it — and it is what makes the `EMAIL_FROM` address in `wrangler.jsonc` a real sender, because
