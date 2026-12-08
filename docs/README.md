@@ -26,8 +26,9 @@ SvelteKit app plus the understanding of how every piece works.
 | 15  | [End-to-end tests](15-end-to-end-tests.md)                   | End-to-end test suites with Playwright                                             |
 | 16  | [CI and hooks](16-ci-and-hooks.md)                           | GitHub Actions, husky, lint-staged                                                 |
 | 17  | [Deploy](17-deploy.md)                                       | Ship it to Cloudflare Workers                                                      |
+| 18  | [Where to go next](18-future-roadmap.md)                     | The work that is left, and the work that is deliberately not                       |
 
-Every chapter is written. The tutorial ends here.
+Every chapter is written. The tutorial ends here, and chapter 18 is the map of what comes next.
 
 ## The stack
 

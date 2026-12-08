@@ -7,8 +7,10 @@ secret, a real confirmation email, and a workflow that ships every change that l
 
 > This chapter assumes chapter 16 is done.
 >
-> It also needs a Cloudflare account. The free plan is enough and it does not ask for a card.
-> Everything that needs one is called out as it comes.
+> It also needs a Cloudflare account. The free plan carries the whole chapter except two things,
+> and both are called out where they come up: a domain of your own costs money (section 8), and
+> a confirmation email to somebody who has not verified their address with Cloudflare needs the
+> Workers Paid plan (section 7).
 
 ---
 
@@ -42,7 +44,9 @@ the deploy, because a site nobody can see is not a site. Then the secret and the
 site that can be seen but cannot be used is not a site either.
 
 **What you need:** a [Cloudflare account](https://dash.cloudflare.com/sign-up). The free plan
-covers a Worker, a D1 database and a domain, and it does not want a card.
+covers the Worker, the D1 database and the `workers.dev` address the deploy prints, and it does
+not want a card. It does not cover a domain of your own, and it does not cover sending mail to
+the general public — section 7 and section 8 say what those need.
 
 ## 2. The account
 
@@ -103,9 +107,20 @@ To access your new D1 Database in your Worker, add the following snippet to your
 }
 ```
 
-Wrangler offers to write that for you. Say yes: it patches the binding that is already in
-`wrangler.jsonc`, which is the one you want. It asks for the binding name as well, and the
-default is `DB` — that is the name the code uses, so press enter.
+Wrangler offers to write that for you — "Would you like Wrangler to add it on your behalf?" Say
+yes, and it asks two more questions:
+
+```text
+What binding name would you like to use? › (get_ask)
+For local dev, do you want to connect to the remote resource instead of a local resource? › (y/N)
+```
+
+**Type `DB` at the first one.** The default comes from the database name, so it is `get_ask` and
+not `DB` — and `DB` is the name the code uses and the name already in `wrangler.jsonc`. Wrangler
+only patches the binding that is there when the name matches: answer `get_ask` and it appends a
+second binding and leaves the placeholder one in place, and the deployed Worker then has a `DB`
+binding that points at a database id nobody owns. Answer no to the second question, so
+development keeps its local database.
 
 `wrangler.jsonc` now has the real id where the placeholder was:
 
@@ -122,6 +137,20 @@ default is `DB` — that is the name the code uses, so press enter.
 > The id in this repository is a placeholder. A database id belongs to the account that created
 > it, so yours will be different.
 
+### The scripts
+
+Three commands in this chapter do not exist yet. Add them to `package.json`, next to the scripts
+they belong with:
+
+```json
+"deploy": "npm run build && wrangler deploy",
+"db:migrate:remote": "wrangler d1 migrations apply get-ask --remote",
+"db:seed:remote": "wrangler d1 execute get-ask --remote --file=scripts/seed.sql",
+```
+
+The two `db:` scripts are `db:migrate` and `db:seed` with `--local` swapped for `--remote`.
+`deploy` is the build and then the upload, and section 4 is where it is used.
+
 The database is empty. It needs the schema, and the schema is the three migrations from chapters
 08 and 10:
 
@@ -131,23 +160,30 @@ npm run db:migrate:remote
 
 ```text
 Migrations to be applied:
-┌───────────────────────────┬────────┐
-│ name                      │ status │
-├───────────────────────────┼────────┤
-│ 0001_initial.sql          │ ⏳     │
-├───────────────────────────┼────────┤
-│ 0002_consent.sql          │ ⏳     │
-├───────────────────────────┼────────┤
-│ 0003_email_outbox.sql     │ ⏳     │
-└───────────────────────────┴────────┘
+┌───────────────────────┐
+│ name                  │
+├───────────────────────┤
+│ 0001_initial.sql      │
+├───────────────────────┤
+│ 0002_consent.sql      │
+├───────────────────────┤
+│ 0003_email_outbox.sql │
+└───────────────────────┘
 About to apply 3 migration(s)
-Your database may not be available to serve requests during the migration, continue? › (y/N)
+Your database may not be available to serve requests during the migration, continue? › (Y/n)
 ```
 
-Say yes, and the table comes back with a tick on every row.
+Say yes. Wrangler applies them one at a time and prints the table again after each one, with a ✅
+on the migration that just went in and a ⏳ on the ones still to come; after the third, every row
+has a tick.
 
-The database also needs its first announcement, or the "Up to Date" page is empty. The seed file
-from chapter 08 is the content, and the same file works against the remote database:
+One comment in a migration changes as well. `migrations/0003_email_outbox.sql` says that the
+shape — the record first, the sending second — is the one chapter 17 uses, and it used to say
+chapter 16. It is a comment, so the migration still applies exactly the same SQL.
+
+The database also needs its first announcement, or the "Up to Date" page has no announcement on
+it. The seed file from chapter 08 is the content, and the same file works against the remote
+database:
 
 ```sh
 npm run db:seed:remote
@@ -212,8 +248,8 @@ build, and then the upload.
 
 ```text
 Total Upload: 214.66 KiB / gzip: 62.31 KiB
-Uploaded get-ask (214.66 KiB / gzip: 62.31 KiB)
-Deployed get-ask triggers
+Uploaded get-ask (1.72 sec)
+Deployed get-ask triggers (0.58 sec)
   https://get-ask.michael.workers.dev
 Current Version ID: 1f2e3d4c-5b6a-7988-6d5c-4b3a29180f7e
 ```
@@ -245,8 +281,19 @@ Open `src/lib/config.ts` and put the address the deploy printed there:
 	url: 'https://get-ask.michael.workers.dev',
 ```
 
-One line, and it is worth a deploy on its own, because the address is part of the build and not
-part of the request:
+One test reads that address, and it still expects the placeholder: `src/lib/components/Seo.svelte.test.ts`
+asserts the canonical URL the `Seo` component renders. Update the expected value to your own
+address, or `npm test` fails at the checkpoint:
+
+<!-- prettier-ignore -->
+```ts
+	expect(canonical?.getAttribute('href')).toBe(
+		'https://get-ask.michael.workers.dev/blog/why-we-are-building-ask'
+	);
+```
+
+One line in the config and one in the test, and it is worth a deploy on its own, because the
+address is part of the build and not part of the request:
 
 ```sh
 npm run deploy
@@ -427,7 +474,8 @@ import { createToken, hashToken } from '#lib/server/tokens.js';
 
 ### The tests
 
-Two test files load the waitlist, and both of them need the environment to be a plain object now.
+Two test files read the environment now — `src/lib/server/waitlist.spec.ts` and
+`src/lib/server/mail.spec.ts` — and both of them need it to be a plain object.
 `src/lib/server/waitlist.spec.ts` gets one more mock, next to the one for the database:
 
 ```ts
@@ -476,9 +524,10 @@ always the record; now the email has to leave the building as well.
 
 ### The provider
 
-There is no provider yet, and this chapter picks one: **Cloudflare's own email service**, because
-it keeps everything in one account and because the Worker talks to it through a binding rather
-than over HTTP with an API key.
+There is no provider yet, and this chapter picks one: **Cloudflare's own email service** — Email
+Sending, the service the `send_email` binding belongs to — because it keeps everything in one
+account and because the Worker talks to it through a binding rather than over HTTP with an API
+key.
 
 The binding goes in `wrangler.jsonc`:
 
@@ -492,17 +541,34 @@ and Cloudflare sends it.
 ### The sending domain
 
 Cloudflare can only send from an address on a domain it can sign for, so the domain has to be
-onboarded. If you have a domain in your account, this is the command:
+onboarded. It has to be a zone in your account that uses Cloudflare DNS — Email Service does not
+work with DNS hosted somewhere else. If you have one, this is the command:
 
 ```sh
 npx wrangler email sending enable example.com
 ```
 
-It prints the DNS records it needs, and `npx wrangler email sending dns get example.com` prints
-them again — the MX record for bounce handling, the SPF record that says Cloudflare may send
-for you, the DKIM record that signs the mail and the DMARC record that says what to do when it
-fails. Add them to the zone, and wait for them to be visible.
+```text
+Email Sending enabled for example.com (enabled: true)
+```
 
+That one line is all it prints, because there is nothing for you to add: Cloudflare writes the
+DNS records itself and locks them, so they cannot be broken by accident. Four of them:
+
+- `MX` records on `cf-bounce.example.com`, so bounces come back to Cloudflare;
+- a `TXT` record for SPF on `cf-bounce.example.com`, which says Cloudflare may send for you;
+- a `TXT` record for DKIM on `cf-bounce._domainkey.example.com`, which signs the mail;
+- a `TXT` record for DMARC on `_dmarc.example.com`, which says what to do when a signature
+  fails. Cloudflare adds this one only if the domain has no DMARC record already.
+
+`npx wrangler email sending dns get example.com` prints the records that are there, which is how
+you check them rather than how you install them. They are usually visible within five to fifteen
+minutes and can take up to a day; until they are, `send()` throws and the email waits on the
+outbox.
+
+> Email Sending is in **open beta** — every `wrangler email sending` command says so. The API may
+> still change, which is one more reason the outbox is the record and the send is the attempt.
+>
 > No domain? The site still works. The delivery step fails, the email stays on the outbox, and
 > the signup still succeeds — which is the whole point of writing the record first. A domain is
 > for a site that sends real mail to real people.
@@ -519,6 +585,18 @@ when the domain changes. `wrangler.jsonc` gets it:
 ```
 
 Put your own address there — one on the domain you just onboarded.
+
+### Who may receive the mail
+
+This is the one place the free plan stops. On Workers Free, `send()` refuses every recipient that
+is not a **verified destination address** in your account, and the error code is
+`E_RECIPIENT_PLAN_RESTRICTED`. A destination address is an address Cloudflare has sent a
+verification email to and you have clicked the link in; add one under **Compute → Email Service →
+Email Routing → Destination Addresses**. Sending to a verified address is free on every plan.
+
+So on the free plan, test the form with an address you have verified, and the email arrives.
+Sending to whoever typed their address into the form — which is what a real waitlist does — needs
+the **Workers Paid plan**, from $5 a month, and that wants a card.
 
 ### The code (mail module)
 
@@ -607,6 +685,10 @@ on the outbox with an empty `sent_at`.
 the email stays on the outbox. The binding is in `wrangler.jsonc`, so the deployed Worker always
 has one.
 
+One more thing about that binding: in `wrangler dev` it is simulated. Wrangler logs the message
+and saves it to a file instead of sending it, so nothing leaves your machine while you develop —
+and `sent_at` is still set, because the call succeeded.
+
 ### The tests (mail module)
 
 `src/lib/server/mail.spec.ts` needs a provider, and it needs to be able to break one:
@@ -645,6 +727,20 @@ vi.mock('#lib/server/env.js', () => ({
 `vi.hoisted` is there because `vi.mock` is hoisted above the imports, and the factory runs before
 the module body — a plain `const` would not exist yet.
 
+The `beforeEach` that used to only reset the database resets the fake provider too, so every test
+starts with nothing recorded and nothing broken:
+
+```ts
+beforeEach(() => {
+	resetTestDatabase();
+	provider.sent = [];
+	provider.failing = false;
+});
+```
+
+Without those two lines the second test would see the message the first one recorded, and its
+`toEqual([...])` would fail on a list of two.
+
 Three tests come with it: the provider is asked to send the email, the row is marked as sent when
 it takes it, and the row is _not_ marked when it refuses:
 
@@ -674,11 +770,35 @@ it('keeps the email on the outbox when the provider is down', async () => {
 });
 ```
 
-The test database needs to say which row was written, so `src/lib/testing/d1.ts` grows one field:
+The test database needs to say which row was written, so `src/lib/testing/d1.ts` grows one field —
+in the type, and in the `run()` that fills it:
 
 ```ts
 run: () => Promise<{ success: true; meta: { changes: number; last_row_id: number } }>;
 ```
+
+The `run()` that fills it grows with it, inside `prepare()`:
+
+<!-- prettier-ignore -->
+```ts
+			const run = async (): Promise<{
+				success: true;
+				meta: { changes: number; last_row_id: number };
+			}> => {
+				const result = statement.run(...bound);
+				return {
+					success: true,
+					meta: {
+						changes: Number(result.changes),
+						last_row_id: Number(result.lastInsertRowid)
+					}
+				};
+			};
+```
+
+`node:sqlite` calls it `lastInsertRowid` and D1 calls it `last_row_id`; this is the one place the
+two names meet. Leave it out and `last_row_id` is `undefined`, the `UPDATE` that marks the email
+as sent matches no row, and the test that expects a `sent_at` fails.
 
 ### Deploy (email test)
 
@@ -686,13 +806,16 @@ run: () => Promise<{ success: true; meta: { changes: number; last_row_id: number
 npm run deploy
 ```
 
-Fill the form in with an address you own, and the email arrives. Press the button on the
+Fill the form in with the address you verified as a destination address — or with any address at
+all, if the account is on Workers Paid — and the email arrives. Press the button on the
 confirmation page, and the address is confirmed.
 
 ## 8. A domain of your own
 
 The `workers.dev` address is fine for a site nobody has heard of. A site with a name needs a
-domain, and the domain has to be a zone in the same Cloudflare account.
+domain, and the domain has to be a zone in the same Cloudflare account. This is the second place
+the free plan stops: a domain is not included, Cloudflare sells them like everybody else does, and
+buying one wants a card. Nothing else in the chapter needs one.
 
 Add a **custom domain** to `wrangler.jsonc`:
 
@@ -708,8 +831,8 @@ Add a **custom domain** to `wrangler.jsonc`:
 A custom domain is not a DNS record you write by hand: Cloudflare creates it, points it at the
 Worker and issues the certificate. The deploy does it, and it prints the domain when it is done.
 
-Then put the new address in `src/lib/config.ts` and deploy once more, because the address is part
-of the build:
+Then put the new address in `src/lib/config.ts` — and in `src/lib/components/Seo.svelte.test.ts`,
+the same two lines as section 5 — and deploy once more, because the address is part of the build:
 
 ```sh
 npm run deploy
@@ -725,7 +848,9 @@ repository a pipeline; this section gives it a deploy.
 The CI machine cannot log in the way you do — there is no browser and no person. It needs an
 **API token** instead.
 
-Create one in the dashboard: **My Profile → API Tokens → Create Token**. It needs:
+Create one in the dashboard: **My Profile → API Tokens → Create Token**. Cloudflare's own
+guidance is to start from the **Edit Cloudflare Workers** template and scope it to the one
+account; the permissions this workflow actually uses are:
 
 | Permission                    | Why                                      |
 | ----------------------------- | ---------------------------------------- |
@@ -733,8 +858,9 @@ Create one in the dashboard: **My Profile → API Tokens → Create Token**. It 
 | Account → **D1**              | Edit — to apply the migrations           |
 | Zone → **Workers Routes**     | Edit — only if you added a custom domain |
 
-The first deploy also _creates_ the Worker, and creating needs more than editing. If the deploy
-is refused for want of permission, widen the token.
+The Worker already exists — section 4 deployed it — so the token only ever edits, and there is no
+separate permission for creating one. If a step is refused, the message says the token is not
+authorized for it: add the permission that step needs and run it again.
 
 The account id from section 2 is the other half. Both go into the repository as secrets —
 **Settings → Secrets and variables → Actions → New repository secret**:
@@ -847,15 +973,16 @@ npx wrangler tail
 ```
 
 ```text
-Successfully created a tail session, based on worker "get-ask"
-╭ [📝] Log from 2026-12-05T15:04:11.019Z
-│ [ERROR] The confirmation email could not be sent. Error: email to reader@example.com not allowed
-╰────
+Successfully created tail, expires at 12/6/2026, 3:04:11 PM
+Connected to get-ask, waiting for logs...
+POST https://get-ask.michael.workers.dev/up-to-date - Ok @ 12/6/2026, 3:04:11 PM
+  (error) The confirmation email could not be sent. Error: Recipient not allowed by plan
 ```
 
 The tail streams the logs of the deployed Worker while somebody uses the site. It is the same
-`console.log` you already write, and it is the first place to look when a request behaves
-differently on Cloudflare than it did on your machine.
+`console.log` you already write — `console.error` shows up as `(error)` — and it is the first
+place to look when a request behaves differently on Cloudflare than it did on your machine. That
+last line is the error from section 7: the recipient is not a verified destination address.
 
 ### The versions
 
@@ -884,11 +1011,17 @@ npx wrangler rollback
 
 ```text
 Finding latest stable Worker Version to rollback to
-You are about to rollback to Worker Version 0c9b8a7d-6e5f-4a3b.
-This will immediately replace the current deployment and become the active deployment across all your deployed triggers.
+Please provide an optional message for this rollback (120 characters max) › (Rollback)
+▲ You are about to rollback to Worker Version 0c9b8a7d-6e5f-4a3b.
+│ This will immediately replace the current deployment and become the active deployment across all your deployed triggers.
+│ However, your local development environment will not be affected by this rollback.
+│ Rolling back to a previous deployment will not rollback any of the bound resources (Durable Object, D1, R2, KV, etc).
 Are you sure you want to deploy this Worker Version to 100% of traffic? › (Y/n)
 Performing rollback...
 ```
+
+It asks for a message to put on the version, which is what the next `wrangler versions list` shows
+as the source of the rollback.
 
 It takes a version id as well, if you know which one you want: `npx wrangler rollback <version-id>`.
 
@@ -913,6 +1046,12 @@ with:
 ```
 
 And the **Scripts** table in the same file gains two rows, next to the other `db:` scripts:
+
+## What's Next?
+
+After successfully completing this guide, you have a high-quality project.
+For readers interested in advanced features and technical deep dives, see
+[Chapter 18: Beyond the Guide - A Future Roadmap](docs/18-future-roadmap.md).
 
 ```markdown
 | `npm run deploy` | Build the site and ship it to Cloudflare Workers |
@@ -943,10 +1082,12 @@ becomes:
 Every chapter is written. The tutorial ends here.
 ```
 
-The **The stack** list in the same file gains one line:
+The **The stack** list in the same file already has a line about Cloudflare Workers. It does not
+gain a new one — that line gains the secret:
 
 ```markdown
-- **Cloudflare Workers** for the deploy, with **D1** for the waitlist and a **secret** for the salt
+- **Cloudflare Workers** (via `@sveltejs/adapter-cloudflare`) with **D1** for the waitlist
+  and a **secret** for the salt
 ```
 
 Then run Prettier so the table alignment stays consistent:
@@ -972,7 +1113,8 @@ Then look at the site. Open the address the deploy printed and walk it:
 - the homepage loads;
 - the blog lists the posts, and a post opens;
 - `/up-to-date` shows the announcement and the form;
-- the form takes an address, and the confirmation email arrives.
+- the form takes an address, and the confirmation email arrives — to an address the account has
+  verified, unless the account is on Workers Paid.
 
 That last one is the one that matters. It is the first time the site has done the thing it exists
 for, on an address that is not yours, with a database that is not a file on your disk.
