@@ -1,0 +1,26 @@
+# The dependency updates.
+#
+# Dependabot opens a pull request for every new version it finds. On this
+# repository that is a lot of pull requests, and every one of them runs the
+# whole test suite. Grouping them puts the updates into one pull request a
+# week, which is enough for a tutorial and keeps the noise down.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dependencies:
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
