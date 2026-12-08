@@ -8,6 +8,22 @@ import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	/*
+	 * The Cloudflare adapter resolves the server environment the way workerd
+	 * does, and Vite then finds the shared helpers when the first request
+	 * needs them. That request fails while the helpers are being bundled,
+	 * and the dev server reloads the page to recover.
+	 *
+	 * Naming the two packages here has Vite bundle them when the dev server
+	 * starts, so the first request is an ordinary one.
+	 */
+	environments: {
+		ssr: {
+			optimizeDeps: {
+				include: ['clsx', 'tailwind-merge']
+			}
+		}
+	},
 	plugins: [
 		enhancedImages(),
 		tailwindcss(),

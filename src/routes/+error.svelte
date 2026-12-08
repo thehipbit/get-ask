@@ -21,9 +21,9 @@
 		</p>
 
 		<p class="mt-6">
-			<a href={resolve('/')} class="font-medium text-primary hover:underline"
-				>← Back to the home page</a
-			>
+			<a href={resolve('/')} class="font-medium text-primary hover:underline">
+				← Back to the home page
+			</a>
 		</p>
 	{:else}
 		<p class="mt-4 text-lg text-muted-foreground">
@@ -31,9 +31,9 @@
 		</p>
 
 		<p class="mt-6">
-			<a href={resolve('/')} class="font-medium text-primary hover:underline"
-				>← Back to the home page</a
-			>
+			<a href={resolve('/')} class="font-medium text-primary hover:underline">
+				← Back to the home page
+			</a>
 		</p>
 	{/if}
 </div>
