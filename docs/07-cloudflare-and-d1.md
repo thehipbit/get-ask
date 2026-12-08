@@ -53,9 +53,9 @@ Three things in that block:
 
 - **`binding`** — the name in your code. `env.DB` is this binding.
 - **`database_name`** — the name of the database in your Cloudflare account.
-- **`database_id`** — the id Cloudflare hands out when the database is created. It is a placeholder
-  here, because the real database is created in chapter 17. Locally the id is not used at all: the
-  local database is a file on your own machine.
+- **`database_id`** — the id Cloudflare hands out when the database is created. At this point in
+  the tutorial it is a placeholder, because the real database is created in chapter 17. Locally the
+  id is not used at all: the local database is a file on your own machine.
 
 ## 3. The types
 

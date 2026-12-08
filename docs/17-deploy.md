@@ -134,8 +134,8 @@ development keeps its local database.
 ]
 ```
 
-> The id in this repository is a placeholder. A database id belongs to the account that created
-> it, so yours will be different.
+> The id in this repository belongs to the account that published it. A database id belongs to the
+> account that created the database, so yours will be different.
 
 ### The scripts
 
