@@ -9,9 +9,15 @@
 		"directory": ".svelte-kit/cloudflare"
 	},
 	"workers_dev": true,
-	"preview_urls": true,
+	// The preview URLs are off. Every preview build would otherwise be a
+	// public address, and the site only needs the one.
+	"preview_urls": false,
 	// The address the confirmation emails come from. It has to be an address
 	// on a domain Cloudflare can send from — see chapter 17.
+	//
+	// This account has no sending domain onboarded yet, so `send()` refuses
+	// the message and the email stays on the outbox. The signup still goes
+	// through: the outbox is the record and the send is the attempt.
 	"vars": {
 		"EMAIL_FROM": "waitlist@example.com"
 	},
@@ -28,7 +34,7 @@
 		{
 			"binding": "DB",
 			"database_name": "get-ask",
-			"database_id": "00000000-0000-0000-0000-000000000000"
+			"database_id": "2194b3f2-129e-4e36-94dc-c9cbe9d65c1f"
 		}
 	]
 }

@@ -3,4 +3,4 @@ User-agent: *
 Disallow:
 
 # where the list of pages lives
-Sitemap: https://get-ask.pages.dev/sitemap.xml
+Sitemap: https://get-ask.michael-3b6.workers.dev/sitemap.xml

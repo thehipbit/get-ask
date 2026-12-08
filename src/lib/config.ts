@@ -26,10 +26,9 @@ export const site = {
 	 * slash on a path.
 	 *
 	 * Chapter 17 puts the site on Cloudflare Workers, and the address is the
-	 * one the deploy prints. The address here is a placeholder: the address
-	 * belongs to the account that deployed it.
+	 * one the deploy prints.
 	 */
-	url: 'https://get-ask.example.workers.dev',
+	url: 'https://get-ask.michael-3b6.workers.dev',
 
 	/** The language of the site, in the format Open Graph expects. */
 	locale: 'en_GB'

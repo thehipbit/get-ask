@@ -17,7 +17,7 @@ test('writes the title, description and canonical URL into the head', async () =
 
 	const canonical = document.querySelector('link[rel="canonical"]');
 	expect(canonical?.getAttribute('href')).toBe(
-		'https://get-ask.example.workers.dev/blog/why-we-are-building-ask'
+		'https://get-ask.michael-3b6.workers.dev/blog/why-we-are-building-ask'
 	);
 });
 
