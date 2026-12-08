@@ -4,6 +4,12 @@
 # repository that is a lot of pull requests, and every one of them runs the
 # whole test suite. Grouping them puts the updates into one pull request a
 # week, which is enough for a tutorial and keeps the noise down.
+#
+# Three updates are held back on purpose. They are not version bumps but
+# migrations, and a migration that arrives inside a dependency pull request
+# breaks the build in ways that have nothing to do with the pull request.
+# Each one wants its own chapter, and the rule that holds it back comes off
+# when that chapter is written.
 version: 2
 
 updates:
@@ -15,6 +21,23 @@ updates:
       dependencies:
         patterns:
           - '*'
+    ignore:
+      # TypeScript 7 is the native compiler. SvelteKit asks for
+      # `^6.0.0 || ^7.1.0`, and TypeScript 7.1 is not published yet, so no
+      # version of TypeScript 7 that exists today is one SvelteKit accepts.
+      - dependency-name: typescript
+        versions: ['>=7.0.0 <7.1.0']
+      # mdsvex 1 is a rewrite. It parses the Markdown with its own parser, it
+      # highlights code with twinkleplop instead of Prism, and the raw HTML in
+      # the blog posts has to change with it.
+      - dependency-name: mdsvex
+        versions: ['>=1.0.0 <2.0.0']
+      # adapter-cloudflare 9 and 10 build through the Cloudflare Vite plugin.
+      # The Worker entry point, the asset directory, the preview command and
+      # the end-to-end server all move, and chapters 07, 08, 15 and 17 teach
+      # every one of them.
+      - dependency-name: '@sveltejs/adapter-cloudflare'
+        versions: ['>=9.0.0']
 
   - package-ecosystem: github-actions
     directory: /
