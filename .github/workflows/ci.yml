@@ -27,7 +27,10 @@ jobs:
   verify:
     name: Check, lint and test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A cold runner is slower than your machine: it installs the
+    # dependencies and the browser from scratch before it can run
+    # anything. Fifteen minutes is not enough for that.
+    timeout-minutes: 30
     env:
       # Husky installs git hooks. A CI machine has no use for them, and
       # `npm ci` runs the `prepare` script that does it.
@@ -73,7 +76,10 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A cold runner is slower than your machine: it installs the
+    # dependencies and the browser from scratch before it can run
+    # anything. Fifteen minutes is not enough for that.
+    timeout-minutes: 30
     # The end-to-end tests need a browser, a database and a build. They are
     # worth their minutes only if the cheap checks passed first.
     needs: verify

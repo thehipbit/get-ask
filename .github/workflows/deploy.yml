@@ -30,7 +30,9 @@ jobs:
   deploy:
     name: Deploy to Cloudflare Workers
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A cold runner installs the dependencies from scratch before it can
+    # deploy. Fifteen minutes is not enough for that.
+    timeout-minutes: 20
     env:
       # Husky installs git hooks. A CI machine has no use for them, and
       # `npm ci` runs the `prepare` script that does it.
